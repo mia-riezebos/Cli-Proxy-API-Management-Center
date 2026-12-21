@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1 1 240px;
+  flex: 0 0 auto;
   min-width: 0;
   max-width: 560px;
 }
@@ -166,7 +166,6 @@
 
 @include mobile {
   .searchBar {
-    flex-basis: 100%;
     max-width: none;
     flex-wrap: wrap;
   }

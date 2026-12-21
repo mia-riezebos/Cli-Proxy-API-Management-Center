@@ -77,7 +77,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 /* 普鲁士蓝药丸主按钮：--primary-solid 底 + --primary-contrast 字 */
@@ -178,7 +179,14 @@
   }
 
   .actions {
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    button {
+      min-height: 44px;
+      justify-content: center;
+      padding: 8px;
+      line-height: 1.3;
+    }
   }
 }
 

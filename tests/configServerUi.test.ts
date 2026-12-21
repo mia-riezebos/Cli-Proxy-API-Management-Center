@@ -6,11 +6,7 @@ import i18n from '@/i18n';
 import { DEFAULT_VISUAL_VALUES } from '@/types/visualConfig';
 import { SectionConnectivity } from '@/features/config/components/sections/SectionConnectivity';
 import { SectionDiscovery } from '@/features/config/components/sections/SectionDiscovery';
-import {
-  CONFIG_SECTION_IDS,
-  FIELD_VALUE_KEYS,
-  SECTION_VALIDATION_FIELDS,
-} from '@/features/config/constants';
+import { FIELD_VALUE_KEYS, SECTION_VALIDATION_FIELDS } from '@/features/config/constants';
 import { CONFIG_FIELD_SEARCH_INDEX, searchConfigFields } from '@/features/config/searchIndex';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
@@ -31,8 +27,7 @@ const populated = {
 };
 
 describe('server configuration UI', () => {
-  test('keeps nine searchable anchors in connectivity without adding a tab', () => {
-    expect(CONFIG_SECTION_IDS).toHaveLength(6);
+  test('keeps nine searchable anchors in connectivity', () => {
     expect(extras).toHaveLength(9);
     expect(extras.map((e) => e.yamlKeys?.join('.'))).not.toContain(
       'server.discovery.advertise-management'

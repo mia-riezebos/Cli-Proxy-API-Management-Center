@@ -1,33 +1,72 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Input } from '@/components/ui/Input';
 import { IconSearch } from '@/components/ui/icons';
-import { searchConfigFields, type ConfigFieldSearchEntry } from '../searchIndex';
+import { useNavigate } from 'react-router-dom';
+import { consoleIndex, searchConsole, type SearchResult } from '@/components/layout/consoleSearch';
+import type { PluginResourceEntry } from '@/features/plugins/pluginResources';
+import type { PluginListEntry } from '@/types';
 import styles from './ConfigSearch.module.scss';
 
-export type ConfigSearchProps = {
-  disabled?: boolean;
-  /** 用户选中结果：由页面切换 tab 并滚动/脉冲目标字段（useFieldJump）。 */
-  onJump: (entry: ConfigFieldSearchEntry) => void;
-};
+interface ConfigSearchProps {
+  isMac: boolean;
+  supportsPlugin: boolean;
+  plugins?: PluginListEntry[];
+  resources?: PluginResourceEntry[];
+  onSelect: (menu?: SearchResult['menu']) => void;
+}
 
-/**
- * 全局字段搜索 combobox（标签 / YAML 键名 / 关键词），键盘可导航。
- * 跳转后保留输入文本，只收起结果列表，便于继续调整查询。
- */
-export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
+/** Find a page or setting from any signed-in screen. */
+export function ConfigSearch({
+  isMac,
+  supportsPlugin,
+  plugins,
+  resources,
+  onSelect,
+}: ConfigSearchProps) {
+  const navigate = useNavigate();
+  const mobile = useMediaQuery('(max-width: 768px)');
+  const previous = useRef<HTMLElement | null>(null);
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  // Dropdown visibility is tracked separately from the query text so a jump can close the
-  // results while leaving the typed text in the box for further editing.
   const [searchOpen, setSearchOpen] = useState(false);
-  // Highlighted option for keyboard navigation of the results listbox (-1 = none).
   const [activeResultIndex, setActiveResultIndex] = useState(0);
   const searchListboxId = useId();
   const searchResultsRef = useRef<HTMLDivElement | null>(null);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
 
-  const searchResults = useMemo(() => searchConfigFields(searchQuery, t), [searchQuery, t]);
+  const catalog = useMemo(
+    () => [
+      ...consoleIndex(t, supportsPlugin, plugins),
+      ...(resources ?? []).map(({ label, route, pluginTitle }) => ({
+        label,
+        path: route,
+        context: pluginTitle,
+      })),
+    ],
+    [t, supportsPlugin, plugins, resources]
+  );
+  const searchResults = useMemo(() => searchConsole(catalog, searchQuery), [catalog, searchQuery]);
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== 'k' ||
+        document.querySelector('[role="dialog"]')
+      )
+        return;
+      event.preventDefault();
+      const input = searchBoxRef.current?.querySelector('input');
+      if (document.activeElement instanceof HTMLElement && document.activeElement !== input)
+        previous.current = document.activeElement;
+      input?.focus();
+      input?.select();
+      setSearchOpen(true);
+    };
+    document.addEventListener('keydown', focusSearch);
+    return () => document.removeEventListener('keydown', focusSearch);
+  }, []);
   // The results popup is visible only when the box is open AND there's a (trimmed) query.
   const isResultsOpen = searchOpen && Boolean(searchQuery.trim());
   // Clamp the highlighted index to the current result set so a stale index (e.g. after the
@@ -37,23 +76,14 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
       ? Math.min(Math.max(activeResultIndex, 0), searchResults.length - 1)
       : -1;
 
-  const handleResultJump = (entry: ConfigFieldSearchEntry) => {
-    // Keep the query text so the user can tweak it; just close the results dropdown.
+  const handleResultJump = (entry: SearchResult) => {
     setSearchOpen(false);
-    onJump(entry);
+    setSearchQuery('');
+    searchBoxRef.current?.querySelector('input')?.blur();
+    previous.current = null;
+    onSelect(entry.menu);
+    if (entry.path) void navigate(entry.path);
   };
-
-  // Close the results dropdown (keeping the query) when clicking outside the search box.
-  useEffect(() => {
-    if (!searchOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
-        setSearchOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    return () => document.removeEventListener('mousedown', handlePointerDown);
-  }, [searchOpen]);
 
   // Keep the highlighted option scrolled into view during keyboard navigation.
   useEffect(() => {
@@ -68,8 +98,8 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
     <div className={styles.searchBox} ref={searchBoxRef}>
       <Input
         className={styles.searchControl}
-        placeholder={t('config_management.visual.search.placeholder')}
-        aria-label={t('config_management.visual.search.placeholder')}
+        placeholder={t(mobile && !searchOpen ? 'console.find' : 'console.search')}
+        aria-label={t('console.search')}
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={isResultsOpen}
@@ -80,19 +110,28 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
             : undefined
         }
         value={searchQuery}
-        disabled={disabled}
+        aria-keyshortcuts="Control+k Meta+k"
+        onBlur={() => {
+          setSearchOpen(false);
+          setSearchQuery('');
+        }}
         onChange={(e) => {
           setSearchQuery(e.target.value);
           setSearchOpen(true);
           setActiveResultIndex(0);
         }}
         onFocus={() => setSearchOpen(true)}
+        onClick={() => setSearchOpen(true)}
         onKeyDown={(e) => {
           // Ignore keys fired while an IME is composing (e.g. picking a Chinese
           // candidate) — otherwise candidate selection triggers navigation/jump.
           if (e.nativeEvent.isComposing) return;
           if (e.key === 'Escape') {
             setSearchOpen(false);
+            setSearchQuery('');
+            e.currentTarget.blur();
+            previous.current?.focus();
+            previous.current = null;
             return;
           }
           if (e.key === 'ArrowDown') {
@@ -125,6 +164,7 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
         rightElement={
           <span className={styles.searchIcon} aria-hidden="true">
             <IconSearch size={16} />
+            <kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
           </span>
         }
       />
@@ -133,34 +173,26 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
           className={styles.searchResults}
           role="listbox"
           id={searchListboxId}
-          aria-label={t('config_management.visual.search.placeholder')}
+          aria-label={t('console.search')}
           ref={searchResultsRef}
         >
           {searchResults.length > 0 ? (
             searchResults.map((entry, index) => (
               <button
-                key={entry.fieldId}
+                key={index}
+                onMouseDown={(event) => event.preventDefault()}
                 type="button"
                 role="option"
                 id={`${searchListboxId}-opt-${index}`}
                 data-result-index={index}
                 tabIndex={-1}
                 aria-selected={index === effectiveActiveIndex}
-                className={`${styles.searchResultItem} ${
-                  index === effectiveActiveIndex ? styles.searchResultItemActive : ''
-                }`}
+                className={styles.searchResultItem}
                 onMouseEnter={() => setActiveResultIndex(index)}
                 onClick={() => handleResultJump(entry)}
               >
-                <span className={styles.searchResultLabel}>
-                  {t(entry.labelKey)}
-                  {entry.qualifierKey ? (
-                    <span className={styles.searchResultQualifier}>{t(entry.qualifierKey)}</span>
-                  ) : null}
-                </span>
-                <span className={styles.searchResultSection}>
-                  {t(`config_management.visual.sections.${entry.sectionId}.title`)}
-                </span>
+                <span className={styles.searchResultLabel}>{entry.label}</span>
+                <span className={styles.searchResultSection}>{entry.context}</span>
               </button>
             ))
           ) : (

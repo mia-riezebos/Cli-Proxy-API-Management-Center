@@ -1,5 +1,6 @@
 {
   "console": {
+    "find": "搜索",
     "access": "访问权限",
     "upstream": "上游",
     "routing": "路由",

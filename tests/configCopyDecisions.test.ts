@@ -8,6 +8,8 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
 import { DEFAULT_VISUAL_VALUES, type PluginStoreAuthRule } from '@/types/visualConfig';
 import { PluginStoreAuthEditor } from '@/features/config/components/blocks/PluginStoreAuthEditor';
+import { ConfigHeader } from '@/features/config/components/ConfigHeader';
+import { SectionExtensions } from '@/features/config/components/sections/SectionExtensions';
 import { SectionAdvanced } from '@/features/config/components/sections/SectionAdvanced';
 import { SectionCommon } from '@/features/config/components/sections/SectionCommon';
 import { SectionConnectivity } from '@/features/config/components/sections/SectionConnectivity';
@@ -51,8 +53,18 @@ describe('section headers', () => {
   for (const [id, Section] of Object.entries(sections)) {
     test(`${id}: the title stands alone, without a subtitle or InfoTip`, () => {
       const markup = renderSection(Section);
-      const header = markup.match(/<header\b.*?<\/header>/)?.[0] ?? '';
-      expect(header).toContain(t(`sections.${id}.title`));
+      const title = translations.t('console.' + id);
+      const header = render(
+        createElement(ConfigHeader, {
+          title,
+          meta: [],
+          reloadDisabled: false,
+          reloading: false,
+          onReload: () => {},
+        })
+      );
+      expect(header).toContain('>' + escapeText(title) + '</h1>');
+      expect(markup).not.toContain('<h1');
       expect(header).not.toMatch(/<p\b/);
       expect(header).not.toContain('data-info-tip');
       expect(markup).not.toContain(t(`sections.${id}.description`));
@@ -84,6 +96,7 @@ describe('proxy URL sponsor', () => {
 
 describe('advanced section copy', () => {
   const markup = renderSection(SectionAdvanced);
+  const plugins = renderSection(SectionExtensions);
 
   test('Devin warning about deleting whole prompt lines stays visible', () => {
     const row = rowOf(markup, 'devinSensitiveWords');
@@ -97,11 +110,11 @@ describe('advanced section copy', () => {
   });
 
   test('plugin store auth: "env var names only" is visible under the group title', () => {
-    const header = headerWith(markup, t('sections.system.plugin_store_auth'));
+    const header = headerWith(plugins, t('sections.system.plugin_store_auth'));
     expect(header).toMatch(/<p\b[^>]*>[^<]*<\/p>/);
     expect(header).toContain(t('sections.system.plugin_store_auth_hint'));
     expect(header).not.toContain('data-info-tip');
-    expect(markup).not.toContain(t('sections.system.plugin_store_auth_desc'));
+    expect(plugins).not.toContain(t('sections.system.plugin_store_auth_desc'));
   });
 
   test('antigravity sensitive words: one InfoTip carries both what and how', () => {
@@ -114,8 +127,8 @@ describe('advanced section copy', () => {
   });
 
   test('restating copy is gone: plugin source rows, header defaults summary', () => {
-    expect(markup).not.toContain(t('sections.system.plugin_store_sources_hint'));
-    expect(headerWith(markup, t('sections.system.plugin_store_sources'))).toContain(
+    expect(plugins).not.toContain(t('sections.system.plugin_store_sources_hint'));
+    expect(headerWith(plugins, t('sections.system.plugin_store_sources'))).toContain(
       'data-info-tip'
     );
     expect(markup).not.toContain(t('sections.headers.description'));

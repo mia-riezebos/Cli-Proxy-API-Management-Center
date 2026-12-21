@@ -8,63 +8,8 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(44px, 6.5vh, 76px);
+  gap: clamp(20px, 3vh, 36px);
 }
-
-/* ---------- 环境层（ambient）---------- */
-
-/*
- * 页面被 .page-transition（overflow: hidden）裁切，环境层绝不能伸出页面顶端，
- * 否则会在容器上缘被硬切出一条分界线。因此这里不做越界定位：
- * 强度用 mask 从顶端 0 平滑升起，任何祖先在哪裁切都只会切到零强度区。
- */
-.ambient {
-  position: absolute;
-  inset: 0 -40px auto;
-  height: 560px;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* 环境层收敛为一道极淡的顶部绿色 wash：绿色只属于"活着的流量"。
- * radial-gradient 本身就是连续的，不需要 blur（blur 的溢出反而会被裁出硬边）。 */
-.washTop {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(960px, 96vw);
-  height: 480px;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse 75% 70% at 50% 18%,
-    color-mix(in srgb, var(--viz-success) 10%, transparent),
-    transparent 70%
-  );
-  mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 62%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 62%, transparent);
-}
-
-.gridWash {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, var(--border-color) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
-  background-size: 72px 72px;
-  opacity: 0.24;
-  /* 同样从顶端 0 淡入（intersect 取两层交集），避免网格在裁切线处满强度起步 */
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 48px),
-    radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 78%);
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 48px),
-    radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 78%);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
-}
-
-/* ---------- Hero ---------- */
 
 .hero {
   position: relative;
@@ -73,27 +18,14 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   gap: clamp($spacing-lg, 4vw, 56px);
   align-items: center;
-  padding-top: clamp($spacing-md, 3vh, 40px);
-  /* 底部留出脉搏线的呼吸空间 */
-  padding-bottom: clamp(64px, 11vh, 120px);
-
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: clamp(48px, 8vh, 72px);
   }
 }
-
-/* 签名元素：横贯 hero 底部的实时流量脉搏线 */
 .heroWire {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -10px;
-  height: clamp(88px, 15vh, 160px);
-  z-index: 0;
-  pointer-events: none;
+  grid-column: 1 / -1;
+  height: 54px;
 }
-
 .heroCopy {
   position: relative;
   z-index: 1;
@@ -104,33 +36,12 @@
   min-width: 0;
 }
 
-/* 判词标题：文案来自实时状态，短，所以敢放大 */
 .heroTitle {
   margin: 0;
-  font-size: clamp(44px, 6.2vw, 80px);
-  line-height: 1.05;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  color: var(--text-primary);
-  text-wrap: balance;
+  font-size: clamp(26px, 3.2vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
-
-/* 句号即状态灯，颜色由 TSX 按语义色注入 */
-.heroPeriod {
-  display: inline;
-  margin-inline-start: clamp(4px, 0.08em, 7px);
-  letter-spacing: 0;
-}
-
-/* 有活流量时状态灯极缓呼吸（仅 opacity，inline 元素安全） */
-.heroPeriodLive {
-  animation: periodBreath 3.2s ease-in-out 1.8s infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 .heroMeta {
   margin: 0;
   font-family: $font-mono;
@@ -237,28 +148,15 @@
   }
 }
 
-/* Hero 数字仪表卡 —— 悬浮在脉搏线之上的玻璃面板 */
 .heroPanel {
-  --glass-blur: 14px;
-
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: $spacing-xs;
-  padding: clamp($spacing-lg, 2.5vw, 28px);
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--bg-primary) 90%, transparent),
-    color-mix(in srgb, var(--bg-secondary) 74%, transparent)
-  );
-  backdrop-filter: var(--glass-backdrop-filter);
-  -webkit-backdrop-filter: var(--glass-backdrop-filter);
-  box-shadow: var(--shadow-lg);
+  padding: $spacing-md;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
 }
-
 .heroPanelTop {
   display: flex;
   align-items: center;
@@ -275,38 +173,9 @@
   color: var(--text-tertiary);
 }
 
-.liveBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  border-radius: $radius-full;
-  border: 1px solid color-mix(in srgb, var(--viz-success) 35%, transparent);
-  background: color-mix(in srgb, var(--viz-success) 8%, transparent);
-  font-family: $font-mono;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--success-badge-text);
-}
-
-.liveDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--viz-success);
-  animation: livePing 2s ease-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-/* 遥测数字统一等宽：这是 CLI 代理，mono 是它的母语 */
 .heroFigure {
   font-family: $font-mono;
-  font-size: clamp(42px, 5.6vw, 62px);
+  font-size: clamp(32px, 3vw, 42px);
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -385,7 +254,12 @@
   }
 
   @media (max-width: 460px) {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    .statTile {
+      padding: 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
   }
 }
 
@@ -466,24 +340,6 @@
 }
 
 /* 终端光标前缀是全页的结构记号 */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: $font-mono;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-
-  &::before {
-    content: '▍';
-    color: var(--viz-success);
-    font-size: 12px;
-    line-height: 1;
-  }
-}
 
 .sectionTitle {
   margin: 0;
@@ -949,26 +805,4 @@
   transition:
     transform var(--dur-hover) var(--ease-out-strong),
     opacity var(--dur-hover) var(--ease-out-strong);
-}
-
-@keyframes periodBreath {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@keyframes livePing {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--viz-success) 40%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 6px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
 }

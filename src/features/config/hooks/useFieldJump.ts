@@ -68,9 +68,12 @@ export function useFieldJump({ values, setActiveSection }: UseFieldJumpArgs) {
         highlightedElRef.current?.classList.remove(FIELD_HIGHLIGHT_CLASS);
       }
 
+      // Continue keyboard navigation at the destination, including grouped editors.
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
       el.scrollIntoView({
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'center',
+        block: el.offsetHeight > window.innerHeight / 2 ? 'start' : 'center',
         inline: 'nearest',
       });
       el.classList.add(FIELD_HIGHLIGHT_CLASS);

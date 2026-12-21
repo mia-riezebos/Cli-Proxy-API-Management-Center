@@ -213,25 +213,16 @@ export function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.ambient} aria-hidden="true">
-        <span className={styles.washTop} />
-        <span className={styles.gridWash} />
-      </div>
-
-      {/* ---------- Hero ---------- */}
       <section className={styles.hero} ref={heroRef}>
         <div className={styles.heroCopy}>
           <h1 className={styles.heroTitle} data-reveal>
-            {t(`dashboard.${verdict.key}`)}
-            <span
-              className={`${styles.heroPeriod} ${heroAlive ? styles.heroPeriodLive : ''}`}
-              style={{ color: verdict.accent }}
-            >
-              {t('dashboard.hero_period')}
-            </span>
+            {t('console.usage')}
           </h1>
           <p className={styles.heroMeta} data-reveal>
-            {heroMetaLine}
+            <span style={{ color: verdict.accent }} aria-hidden="true">
+              ●
+            </span>{' '}
+            {t(`dashboard.${verdict.key}`)} · {heroMetaLine}
           </p>
           <div className={styles.heroActions} data-reveal>
             <Link to="/ai-providers" className={styles.primaryAction}>
@@ -249,12 +240,6 @@ export function DashboardPage() {
         <div className={styles.heroPanel} data-reveal="scale">
           <div className={styles.heroPanelTop}>
             <span className={styles.heroPanelLabel}>{t('dashboard.hero_requests_label')}</span>
-            {connected && (
-              <span className={styles.liveBadge}>
-                <i className={styles.liveDot} aria-hidden="true" />
-                {t('dashboard.hero_live')}
-              </span>
-            )}
           </div>
           <strong className={styles.heroFigure}>
             {connected ? formatHeadline(animatedTotal) : DASH}
@@ -292,12 +277,14 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className={styles.heroWire}>
-          <LiveWire
-            points={heroSparkPoints}
-            ariaLabel={t('dashboard.hero_spark_label', { window: windowLabel })}
-          />
-        </div>
+        {heroAlive && (
+          <div className={styles.heroWire}>
+            <LiveWire
+              points={heroSparkPoints}
+              ariaLabel={t('dashboard.hero_spark_label', { window: windowLabel })}
+            />
+          </div>
+        )}
       </section>
 
       {/* ---------- KPI ---------- */}
@@ -333,7 +320,6 @@ export function DashboardPage() {
       {/* ---------- Traffic ---------- */}
       <section className={styles.section} ref={trafficRef}>
         <header className={styles.sectionHead}>
-          <span className={styles.eyebrow}>{t('dashboard.traffic_eyebrow')}</span>
           <h2 className={styles.sectionTitle}>{t('dashboard.traffic_title')}</h2>
         </header>
         <div className={styles.panel}>
@@ -344,7 +330,6 @@ export function DashboardPage() {
       {/* ---------- Provider fleet ---------- */}
       <section className={styles.section} ref={fleetRef}>
         <header className={styles.sectionHead}>
-          <span className={styles.eyebrow}>{t('dashboard.fleet_eyebrow')}</span>
           <h2 className={styles.sectionTitle}>{t('dashboard.fleet_title')}</h2>
         </header>
         <div className={styles.panel}>
@@ -397,7 +382,6 @@ export function DashboardPage() {
       <section className={styles.detailGrid} ref={detailRef}>
         <div className={styles.panel} data-reveal>
           <header className={styles.panelHead}>
-            <span className={styles.eyebrow}>{t('dashboard.health_eyebrow')}</span>
             <h2 className={styles.panelTitle}>{t('dashboard.health_title')}</h2>
           </header>
           {!credentials || credentials.total === 0 ? (
@@ -470,7 +454,6 @@ export function DashboardPage() {
 
         <div className={styles.panel} data-reveal>
           <header className={styles.panelHead}>
-            <span className={styles.eyebrow}>{t('dashboard.runtime_eyebrow')}</span>
             <h2 className={styles.panelTitle}>{t('dashboard.runtime_title')}</h2>
           </header>
           <dl className={styles.specList}>
@@ -508,7 +491,6 @@ export function DashboardPage() {
       {/* ---------- CTA ---------- */}
       <section className={styles.section} ref={ctaRef}>
         <header className={styles.sectionHead} data-reveal>
-          <span className={styles.eyebrow}>{t('dashboard.cta_eyebrow')}</span>
           <h2 className={styles.sectionTitle}>{t('dashboard.cta_title')}</h2>
         </header>
         <div className={styles.ctaGrid}>

@@ -10,7 +10,6 @@ import { SectionAdvanced } from '@/features/config/components/sections/SectionAd
 import { SectionNetwork } from '@/features/config/components/sections/SectionNetwork';
 import { SectionOAuthBehavior } from '@/features/config/components/sections/SectionOAuthBehavior';
 import { CodexLiveICEServersEditor } from '@/features/config/components/blocks/CodexLiveICEServersEditor';
-import { CONFIG_SECTION_IDS } from '@/features/config/constants';
 import { CONFIG_FIELD_SEARCH_INDEX, searchConfigFields } from '@/features/config/searchIndex';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
@@ -30,8 +29,7 @@ const server = {
 };
 
 describe('OAuth behavior configuration UI', () => {
-  test('keeps six canonical tabs and places every addition in its designated section', () => {
-    expect(CONFIG_SECTION_IDS).toHaveLength(6);
+  test('places every addition in its designated section', () => {
     const sections: Record<string, string> = {
       connectivity: render(createElement(SectionConnectivity, props)),
       network: render(createElement(SectionNetwork, props)),

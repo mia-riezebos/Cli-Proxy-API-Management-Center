@@ -1,4 +1,5 @@
 import { afterAll, afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import { destinations } from '@/components/layout/destinations';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -235,9 +236,8 @@ describe('routing board rendering', () => {
     expect(readFileSync('src/router/MainRoutes.tsx', 'utf8')).toContain(
       "{ path: '/routing', element: <RoutingPage /> }"
     );
-    expect(readFileSync('src/components/layout/MainLayout.tsx', 'utf8')).toContain(
-      "labelKey: 'nav.routing'"
-    );
+    const routing = destinations(false).find((group) => group.id === 'routing');
+    expect(routing?.items.map((item) => item.path)).toContain('/routing');
   });
 });
 

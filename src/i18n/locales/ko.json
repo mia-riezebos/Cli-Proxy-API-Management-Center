@@ -1,5 +1,6 @@
 {
   "console": {
+    "find": "검색",
     "access": "접근 권한",
     "upstream": "업스트림",
     "routing": "라우팅",

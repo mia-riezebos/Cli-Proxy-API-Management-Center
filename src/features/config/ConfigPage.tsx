@@ -219,10 +219,22 @@ export function ConfigPage() {
   });
 
   useEffect(() => {
-    if (!isCurrentLayer || doc.loading || handledLocation.current === location.key) return;
-    handledLocation.current = location.key;
+    // Direct hash edits can reuse the browser's default history key.
+    const destination = location.key + location.search;
+    if (
+      !isCurrentLayer ||
+      pageTransitionLayer?.isAnimating ||
+      doc.loading ||
+      handledLocation.current === destination
+    )
+      return;
+    handledLocation.current = destination;
     if (!requestedMode) return;
     if (requestedMode !== mode) handleModeChange(requestedMode);
+    if (requestedMode === 'visual' && doc.sourceDirty) {
+      void navigate('/config?section=' + activeSection + '&mode=source', { replace: true });
+      return;
+    }
     if (requestedMode !== 'visual' || doc.sourceDirty || visualParseError) return;
     if (requestedSection) handleSectionChange(requestedSection);
     if (requestedFieldEntry) jumpToField(requestedFieldEntry);
@@ -231,12 +243,15 @@ export function ConfigPage() {
     setPollOpen(editor === 'poll');
     setRequestLogOpen(editor === 'request-log');
   }, [
+    activeSection,
+    navigate,
     doc.loading,
     doc.sourceDirty,
     handleModeChange,
     handleSectionChange,
     isCurrentLayer,
     jumpToField,
+    pageTransitionLayer?.isAnimating,
     location.key,
     location.search,
     mode,
@@ -342,18 +357,16 @@ export function ConfigPage() {
         title={mode === 'source' ? 'YAML' : t('console.' + activeSection)}
         meta={headerMeta.filter(({ key }) => key !== 'synced' && key !== 'fields')}
         extraActions={
-          <>
-            <ModeSwitch
-              mode={mode}
-              disabled={doc.saving || doc.loading || doc.diffModalOpen || doc.recoveryRequired}
-              onChange={(next) => {
-                if (next === 'visual' && doc.sourceDirty) return handleModeChange(next);
-                void navigate(
-                  '/config?section=' + activeSection + (next === 'source' ? '&mode=source' : '')
-                );
-              }}
-            />
-          </>
+          <ModeSwitch
+            mode={mode}
+            disabled={doc.saving || doc.loading || doc.diffModalOpen || doc.recoveryRequired}
+            onChange={(next) => {
+              if (next === 'visual' && doc.sourceDirty) return handleModeChange(next);
+              void navigate(
+                '/config?section=' + activeSection + (next === 'source' ? '&mode=source' : '')
+              );
+            }}
+          />
         }
         reloadDisabled={doc.loading || doc.saving}
         reloading={doc.loading}

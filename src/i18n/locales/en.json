@@ -1,5 +1,6 @@
 {
   "console": {
+    "find": "Search",
     "access": "Access",
     "upstream": "Upstream",
     "routing": "Routing",

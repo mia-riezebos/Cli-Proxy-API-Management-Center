@@ -196,7 +196,7 @@ export function AuthFilesOAuthExcludedEditPage() {
   return (
     <ModelRulesWorkspace
       kind="excluded"
-      title={t('oauth_excluded.title')}
+      title={t('console.excluded')}
       meta={data.status === 'ready' ? meta : []}
       status={data.status}
       errorMessage={data.errorMessage}

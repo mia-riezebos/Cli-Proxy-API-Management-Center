@@ -53,14 +53,12 @@ describe('dashboard', () => {
     for (const tile of tiles) expect(tile).toMatch(/<\/strong><\/article>$/);
   });
 
-  test('section headers are eyebrow + title, call-to-action cards are icon + title', async () => {
+  test('section headers show the title, call-to-action cards are icon + title', async () => {
     await i18n.changeLanguage('en');
     const html = stripSvg(renderPage(DashboardPage));
     for (const title of ['traffic_title', 'fleet_title', 'cta_title']) {
       expect(html).toMatch(
-        new RegExp(
-          `<header[^>]*><span>[^<]*</span><h2>${i18n.t(`dashboard.${title}`)}</h2></header>`
-        )
+        new RegExp(`<header[^>]*><h2>${i18n.t(`dashboard.${title}`)}</h2></header>`)
       );
     }
     const ctas = sectionFrom(html, i18n.t('dashboard.cta_title')).match(/<a\b[\s\S]*?<\/a>/g) ?? [];
@@ -70,7 +68,7 @@ describe('dashboard', () => {
         /^<a[^>]*><span><svg\/><\/span><span>[^<]+<\/span><span aria-hidden="true">→<\/span><\/a>$/
       );
     }
-    expect(ctas[3]).toContain(`>${i18n.t('nav.quota_management')}</span>`);
+    expect(ctas[3]).toContain(`>${i18n.t('console.quota')}</span>`);
     expect(read('src/features/dashboard/DashboardPage.tsx')).not.toContain('description:');
   });
 });

@@ -108,6 +108,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'claudeModelLevelCooling',
+    qualifierKey: 'auth_files.filter_claude',
     sectionId: 'advanced',
     labelKey: L('additions.claudeModelLevelCooling.label'),
     hintKey: L('additions.claudeModelLevelCooling.hint'),
@@ -115,6 +116,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'claudeDisableCloakMode',
+    qualifierKey: 'auth_files.filter_claude',
     sectionId: 'advanced',
     labelKey: L('additions.claudeDisableCloakMode.label'),
     hintKey: L('additions.claudeDisableCloakMode.hint'),
@@ -129,6 +131,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'codexDisableCloaking',
+    qualifierKey: 'auth_files.filter_codex',
     sectionId: 'advanced',
     labelKey: L('additions.codexDisableCloaking.label'),
     hintKey: L('additions.codexDisableCloaking.hint'),
@@ -136,6 +139,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'codexModelLevelCooling',
+    qualifierKey: 'auth_files.filter_codex',
     sectionId: 'advanced',
     labelKey: L('additions.codexModelLevelCooling.label'),
     hintKey: L('additions.codexModelLevelCooling.hint'),
@@ -672,6 +676,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'antigravitySensitiveWordsReplace',
+    qualifierKey: 'auth_files.filter_antigravity',
     sectionId: 'advanced',
     labelKey: 'sensitive_replacements.literal_title',
     yamlKeys: ['oauth', 'providers', 'antigravity', 'sensitive-words-replace'],
@@ -679,6 +684,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'antigravitySensitivePatternsReplace',
+    qualifierKey: 'auth_files.filter_antigravity',
     sectionId: 'advanced',
     labelKey: 'sensitive_replacements.pattern_title',
     yamlKeys: ['oauth', 'providers', 'antigravity', 'sensitive-patterns-replace'],
@@ -686,6 +692,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'devinSensitiveWordsReplace',
+    qualifierKey: 'auth_files.filter_devin',
     sectionId: 'advanced',
     labelKey: 'sensitive_replacements.literal_title',
     yamlKeys: ['oauth', 'providers', 'devin', 'sensitive-words-replace'],
@@ -693,6 +700,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'devinSensitivePatternsReplace',
+    qualifierKey: 'auth_files.filter_devin',
     sectionId: 'advanced',
     labelKey: 'sensitive_replacements.pattern_title',
     yamlKeys: ['oauth', 'providers', 'devin', 'sensitive-patterns-replace'],

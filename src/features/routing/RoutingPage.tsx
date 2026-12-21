@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AutocompleteInput } from '@/components/ui/AutocompleteInput';
 import { Button } from '@/components/ui/Button';
@@ -90,7 +91,11 @@ export function RoutingPage() {
   const [error, setError] = useState<string | null>(null);
   const [model, setModel] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
+  const location = useLocation();
   const [harnessOpen, setHarnessOpen] = useState(false);
+  useEffect(() => {
+    setHarnessOpen(new URLSearchParams(location.search).get('edit') === 'harness');
+  }, [location.key, location.search]);
   const [saving, setSaving] = useState(false);
   const [weightEdit, setWeightEdit] = useState<{ key: string; session: number } | null>(null);
   const [weightOpen, setWeightOpen] = useState(false);
@@ -192,7 +197,8 @@ export function RoutingPage() {
   useHeaderRefresh(refresh);
 
   const { allowNextNavigation } = useUnsavedChangesGuard({
-    shouldBlock: dirty,
+    shouldBlock: ({ currentLocation, nextLocation }) =>
+      dirty && currentLocation.pathname !== nextLocation.pathname,
     dialog: {
       title: t('routing.unsaved_title'),
       message: t('routing.unsaved_message'),

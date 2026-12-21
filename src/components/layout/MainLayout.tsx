@@ -38,6 +38,7 @@ import {
   IconSidebarSystem,
   IconChevronDown,
 } from '@/components/ui/icons';
+import { ConfigSearch } from '@/features/config/components/ConfigSearch';
 import { destinations } from './destinations';
 import { CONFIG_TAB_ICONS, CONFIG_SECTION_STORAGE_KEY } from '@/features/config/constants';
 import { readSavedSection } from '@/features/config/uiState';
@@ -65,7 +66,7 @@ import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
 import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sidebarShortcut';
-import type { Theme } from '@/types';
+import type { Theme, PluginListEntry } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
   '/': <IconSidebarDashboard size={18} />,
@@ -357,6 +358,7 @@ export function MainLayout() {
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [pluginData, setPluginData] = useState<{
     apiBase: string;
+    plugins: PluginListEntry[];
     resources: PluginResourceEntry[];
     logos: ReadonlyMap<string, string>;
   } | null>(null);
@@ -525,6 +527,7 @@ export function MainLayout() {
       if (requestID !== pluginRequestRef.current) return;
       setPluginData({
         apiBase,
+        plugins: plugins.plugins,
         resources: collectPluginResourceEntries(plugins.plugins),
         logos: collectPluginProviderLogos(plugins.plugins, apiBase),
       });
@@ -996,6 +999,22 @@ export function MainLayout() {
           </Button>
         </div>
 
+        <ConfigSearch
+          isMac={isMac}
+          supportsPlugin={supportsPlugin}
+          plugins={currentPluginData?.plugins}
+          resources={currentPluginData?.resources}
+          onSelect={(menu) => {
+            setSidebarOpen(false);
+            if (!menu) return;
+            setLanguageMenuOpen(menu === 'language');
+            setThemeMenuOpen(menu === 'theme');
+            const ref = menu === 'theme' ? themeMenuRef : languageMenuRef;
+            requestAnimationFrame(() =>
+              ref.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+            );
+          }}
+        />
         <div className="header-actions floating-actions">
           <Button
             variant="ghost"

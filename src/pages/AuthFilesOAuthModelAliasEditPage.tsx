@@ -294,7 +294,7 @@ export function AuthFilesOAuthModelAliasEditPage() {
   return (
     <ModelRulesWorkspace
       kind="alias"
-      title={t('oauth_model_alias.title')}
+      title={t('console.aliases')}
       meta={data.status === 'ready' ? meta : []}
       status={data.status}
       errorMessage={data.errorMessage}
