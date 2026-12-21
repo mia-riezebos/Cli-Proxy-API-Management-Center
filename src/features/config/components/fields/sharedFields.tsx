@@ -96,14 +96,21 @@ export function ProxyUrlField({ values, disabled, onChange, wide }: SharedFieldP
   );
 }
 
-export function ApiKeysField({ values, disabled, onChange }: SharedFieldProps) {
+export function ApiKeysField({
+  values,
+  disabled,
+  onChange,
+  onEditPolicy,
+}: SharedFieldProps & { onEditPolicy?: (key: string) => void }) {
   return (
     <SettingList>
       <SettingCell fieldId="apiKeys">
         <ApiKeysCardEditor
           value={values.apiKeysText}
           disabled={disabled}
-          onChange={(apiKeysText) => onChange({ apiKeysText })}
+          policies={values.keyPolicies}
+          onEditPolicy={onEditPolicy}
+          onChange={(apiKeysText, keyPolicies) => onChange({ apiKeysText, keyPolicies })}
         />
       </SettingCell>
     </SettingList>

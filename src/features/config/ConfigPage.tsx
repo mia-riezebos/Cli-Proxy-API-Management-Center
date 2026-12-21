@@ -36,6 +36,7 @@ import {
 import { useFieldJump } from './hooks/useFieldJump';
 import { useSourceSearch } from './hooks/useSourceSearch';
 import { ConfigHeader } from './components/ConfigHeader';
+import { KeyPolicyDialog } from './components/blocks/KeyPolicyDialog';
 import { ConfigSearch } from './components/ConfigSearch';
 import { ConfigTabs } from './components/ConfigTabs';
 import { DiffModal } from './components/DiffModal';
@@ -94,6 +95,7 @@ export function ConfigPage() {
   const handledRequestedFieldRef = useRef<string | null>(null);
   // 首载入场：挂载后一个预算周期内为 true；此后切 tab 新挂载的卡片不再播入场。
   const [animateCards, setAnimateCards] = useState(true);
+  const [policyKey, setPolicyKey] = useState<string | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => setAnimateCards(false), ENTRANCE_BUDGET_MS);
     return () => window.clearTimeout(timer);
@@ -278,6 +280,7 @@ export function ConfigPage() {
       disableControls || doc.loading || doc.saving || doc.diffModalOpen || doc.recoveryRequired,
     animateIn: animateCards,
     onChange: setVisualValues,
+    onEditPolicy: setPolicyKey,
   };
 
   const renderActiveSection = () => {
@@ -378,6 +381,22 @@ export function ConfigPage() {
         onSave={doc.handleSave}
         onDiscard={doc.handleDiscard}
       />
+
+      {policyKey && !disableControls && (
+        <KeyPolicyDialog
+          clientKey={policyKey}
+          onClose={() => setPolicyKey(null)}
+          onSaved={doc.loadConfig}
+          stage={
+            doc.isDirty
+              ? {
+                  value: visualValues.keyPolicies,
+                  update: (keyPolicies) => setVisualValues({ keyPolicies }),
+                }
+              : undefined
+          }
+        />
+      )}
 
       <DiffModal
         open={doc.diffModalOpen}

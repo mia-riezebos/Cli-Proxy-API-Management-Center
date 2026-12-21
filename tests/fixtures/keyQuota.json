@@ -1,0 +1,75 @@
+{
+  "providers": {
+    "codex": {
+      "cappable": true,
+      "accounts": 2,
+      "windows": {
+        "5h": {
+          "pool_utilization": 41.5,
+          "resets_at": "2026-12-22T03:00:00Z"
+        },
+        "weekly": {
+          "pool_utilization": 63,
+          "resets_at": "2026-12-27T00:00:00Z"
+        }
+      }
+    },
+    "claude": {
+      "cappable": true,
+      "accounts": 1,
+      "windows": {
+        "5h": {
+          "pool_utilization": 16,
+          "resets_at": "2026-12-22T02:00:00Z"
+        },
+        "weekly": {
+          "pool_utilization": 38,
+          "resets_at": "2026-12-28T15:00:00Z"
+        }
+      }
+    },
+    "antigravity": {
+      "cappable": false,
+      "reason": "no utilization signal"
+    }
+  },
+  "keys": [
+    {
+      "name": "spacedouut",
+      "key_masked": "sk-…f3a9",
+      "has_policy": true,
+      "usage": {
+        "codex": {
+          "5h": {
+            "consumed": 3.2,
+            "cap": 50,
+            "resets_at": "2026-12-22T03:00:00Z"
+          },
+          "weekly": {
+            "consumed": 7.9,
+            "cap": 20,
+            "resets_at": "2026-12-27T00:00:00Z"
+          }
+        },
+        "claude": {
+          "5h": {
+            "consumed": 5.7,
+            "cap": null,
+            "resets_at": "2026-12-22T02:00:00Z"
+          },
+          "weekly": {
+            "consumed": 9.1,
+            "cap": 10,
+            "resets_at": "2026-12-28T15:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "sk-…b222",
+      "key_masked": "sk-…b222",
+      "has_policy": false,
+      "usage": {}
+    }
+  ]
+}

@@ -14,6 +14,7 @@ interface PolicyDialogProps<T, Draft> {
   children: (draft: Draft, update: (next: Draft) => void) => ReactNode;
   onClose: () => void;
   onSaved?: () => void;
+  stage?: { value: T; update: (next: T) => void };
 }
 
 /** One independently saved config field. Keep a rejected draft open for correction. */
@@ -26,19 +27,24 @@ export function PolicyDialog<T, Draft>({
   children,
   onClose,
   onSaved,
+  stage,
 }: PolicyDialogProps<T, Draft>) {
   const { t } = useTranslation();
   const id = useId();
-  const [editor, setEditor] = useState<{
-    value: T;
-    save: (next: T) => Promise<void>;
-    draft: Draft;
-  }>();
+  const [editor, setEditor] = useState<
+    | {
+        value: T;
+        save: (next: T) => Promise<void> | void;
+        draft: Draft;
+      }
+    | undefined
+  >(() => stage && { value: stage.value, draft: toDraft(stage.value), save: stage.update });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const showNotification = useNotificationStore((state) => state.showNotification);
 
   useEffect(() => {
+    if (stage) return;
     let current = true;
     void read()
       .then((snapshot) => {
@@ -50,7 +56,14 @@ export function PolicyDialog<T, Draft>({
     return () => {
       current = false;
     };
-  }, [read, toDraft, t]);
+  }, [read, toDraft, t, stage]);
+
+  useEffect(() => {
+    const trigger = document.activeElement;
+    return () => {
+      if (trigger instanceof HTMLElement) trigger.focus();
+    };
+  }, []);
 
   const save = async () => {
     if (!editor || saving) return;
@@ -58,10 +71,11 @@ export function PolicyDialog<T, Draft>({
     setError('');
     try {
       await editor.save(serialize(editor.draft, editor.value));
+      onClose();
+      if (stage) return;
       useConfigStore.getState().clearCache();
       useModelsStore.getState().clearCache();
       showNotification(t('config_management.save_success'), 'success');
-      onClose();
       onSaved?.();
     } catch (err) {
       setError(
@@ -86,7 +100,7 @@ export function PolicyDialog<T, Draft>({
             {t('common.cancel')}
           </Button>
           <Button type="submit" form={id} loading={saving} disabled={!editor}>
-            {t('common.save')}
+            {t(stage ? 'common.update' : 'common.save')}
           </Button>
         </>
       }
@@ -107,7 +121,11 @@ export function PolicyDialog<T, Draft>({
         !error && t('common.loading')
       )}
       {error && (
-        <div role="alert" className="error-box">
+        <div
+          role="alert"
+          className="error-box"
+          ref={(node) => node?.scrollIntoView({ block: 'nearest' })}
+        >
           {error}
         </div>
       )}

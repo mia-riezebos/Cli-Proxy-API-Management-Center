@@ -1683,6 +1683,13 @@ function getNextDirtyFields(
     ] as Array<keyof VisualConfigValues>
   ).forEach(updateScalarDirty);
 
+  if (patch.keyPolicies) {
+    updateDirty(
+      'keyPolicies',
+      JSON.stringify(nextValues.keyPolicies) === JSON.stringify(baselineValues.keyPolicies)
+    );
+  }
+
   for (const [field] of SENSITIVE_REPLACEMENT_FIELDS) {
     if (Object.prototype.hasOwnProperty.call(patch, field)) {
       updateDirty(field, areSensitiveReplacementsEqual(nextValues[field], baselineValues[field]));
@@ -1874,6 +1881,7 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
   const rebindOn = String(routing?.['session-affinity-rebind-on'] ?? '')
     .trim()
     .toLowerCase();
+  const policies = asRecord(parsed.access)?.['key-policies'];
   const newValues: VisualConfigValues = {
     ...readVisualAdditions(document),
     ...readVisualServer(document),
@@ -1900,6 +1908,7 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
 
     authDir: typeof v8Oauth?.['auth-dir'] === 'string' ? v8Oauth?.['auth-dir'] : '',
     apiKeysText: parseApiKeysText(asRecord(parsed.access)?.['api-keys']),
+    keyPolicies: Array.isArray(policies) ? policies : [],
     pluginsEnabled: readConfigBoolean(plugins?.enabled, false),
     pluginStoreSources: parseStringList(plugins?.['store-sources']),
     pluginStoreAuth: parsePluginStoreAuthRules(plugins?.['store-auth']),
@@ -2235,6 +2244,9 @@ export function useVisualConfig() {
             .map((key) => key.trim())
             .filter(Boolean);
           writeClientKeys(doc, apiKeys);
+        }
+        if (dirtyFields.has('keyPolicies')) {
+          doc.setIn(['access', 'key-policies'], doc.createNode(values.keyPolicies));
         }
 
         const pluginsDirty =
@@ -2641,6 +2653,14 @@ export function useVisualConfig() {
         }
 
         const draftYaml = serializeConfigHead(doc, first) + tail;
+        if (target === 'server' && dirtyFields.has('keyPolicies')) {
+          assertConfigListsUnchanged(
+            rebasedPayload?.serverYaml ?? baselineYaml,
+            draftYaml,
+            currentYaml,
+            [['access', 'api-keys'], ['access', 'key-policies']]
+          );
+        }
         if (target === 'server' && rebasedPayload && hasPayloadDirtyFields(dirtyFields)) {
           // The retained AST preserves local lineage, but must never silently replace a
           // list another client changed after recovery (including unknown model fields).

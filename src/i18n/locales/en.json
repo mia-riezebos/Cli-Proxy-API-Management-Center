@@ -1,4 +1,25 @@
 {
+  "key_policy": {
+    "duplicate": "This key already exists.",
+    "action": "Policy",
+    "title": "Key policy · {{key}}",
+    "name": "Key name",
+    "local_name": "Browser label",
+    "providers": "Allowed providers",
+    "all": "All",
+    "models": "Allowed models",
+    "add_model": "Add model",
+    "all_models": "All models",
+    "pattern": "Model or pattern, e.g. gpt-6.2-*",
+    "remove": "Remove {{model}}",
+    "cap": "Pool cap (%)",
+    "cap_label": "{{provider}} · {{period}} cap (%)",
+    "none": "No cap",
+    "5h": "5 hours",
+    "weekly": "Weekly",
+    "reset": "Resets {{time}}",
+    "no_signal": "Usage unavailable"
+  },
   "policies": {
     "harness": "Native harness",
     "provider": "Provider",

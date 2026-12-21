@@ -1,0 +1,111 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-size: 14px;
+  :global(.form-group) {
+    margin: 0;
+    min-width: 0;
+  }
+}
+.heading {
+  font-weight: 600;
+}
+.providers,
+.modelHeading,
+.model,
+.poolTitle,
+.details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.providers {
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 6px;
+  label {
+    min-height: 32px;
+    overflow-wrap: anywhere;
+  }
+}
+.models {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.modelHeading,
+.poolTitle,
+.details {
+  justify-content: space-between;
+}
+.model :global(.form-group) {
+  flex: 1;
+}
+.pool {
+  display: grid;
+  border-top: 1px solid var(--border-color);
+  padding-top: 14px;
+  gap: 10px;
+}
+.poolTitle {
+  overflow-wrap: anywhere;
+}
+.poolTitle span,
+.details time {
+  text-align: right;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 106px;
+  align-items: center;
+  gap: 18px;
+}
+.usage {
+  display: grid;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  progress {
+    width: 100%;
+    height: 6px;
+    border: 0;
+    appearance: none;
+    border-radius: $radius-sm;
+    overflow: hidden;
+    background: var(--bg-tertiary);
+    color: var(--primary-color);
+    &::-webkit-progress-bar {
+      background: var(--bg-tertiary);
+    }
+    &::-webkit-progress-value {
+      background: currentColor;
+    }
+    &::-moz-progress-bar {
+      background: currentColor;
+    }
+    &.reached {
+      color: var(--error-color);
+    }
+  }
+}
+@media (max-width: 560px) {
+  .providers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+  }
+  .window {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+  .details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .details time {
+    text-align: left;
+  }
+}

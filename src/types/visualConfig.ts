@@ -1,4 +1,5 @@
 import type { ErrorRuleDraft } from '@/features/providers/errorRules';
+import type { KeyPolicy } from '@/services/api/policies';
 
 export type OAuthChannelRules = { channel: string; rules: ErrorRuleDraft[] };
 
@@ -208,6 +209,7 @@ export type VisualConfigValues = {
   authDir: string;
   /** Client authentication keys at access.api-keys (never the upstream api-keys map). */
   apiKeysText: string;
+  keyPolicies: KeyPolicy[];
   pluginsEnabled: boolean;
   pluginStoreSources: string[];
   pluginStoreAuth: PluginStoreAuthRule[];
@@ -327,6 +329,7 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   rmPanelRepo: '',
   authDir: '',
   apiKeysText: '',
+  keyPolicies: [],
   pluginsEnabled: false,
   pluginStoreSources: [],
   pluginStoreAuth: [],

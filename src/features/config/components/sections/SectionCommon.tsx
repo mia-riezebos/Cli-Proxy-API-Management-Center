@@ -24,6 +24,7 @@ export function SectionCommon({
   validationErrors,
   disabled,
   animateIn,
+  onEditPolicy,
   onChange,
 }: ConfigSectionProps) {
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export function SectionCommon({
         <ProxyUrlField {...fieldProps} wide />
       </SettingList>
 
-      <ApiKeysField {...fieldProps} />
+      <ApiKeysField {...fieldProps} onEditPolicy={onEditPolicy} />
 
       <SettingList>
         <DebugToggle {...fieldProps} />

@@ -1,4 +1,25 @@
 {
+  "key_policy": {
+    "duplicate": "Khóa này đã tồn tại.",
+    "action": "Chính sách",
+    "title": "Chính sách khóa · {{key}}",
+    "name": "Tên khóa",
+    "local_name": "Nhãn trình duyệt",
+    "providers": "Nhà cung cấp được phép",
+    "all": "Tất cả",
+    "models": "Mô hình được phép",
+    "add_model": "Thêm mô hình",
+    "all_models": "Tất cả mô hình",
+    "pattern": "Mô hình hoặc mẫu, ví dụ gpt-6.2-*",
+    "remove": "Xóa {{model}}",
+    "cap": "Giới hạn nhóm (%)",
+    "cap_label": "{{provider}} · Giới hạn {{period}} (%)",
+    "none": "Không giới hạn",
+    "5h": "5 giờ",
+    "weekly": "Hàng tuần",
+    "reset": "Đặt lại lúc {{time}}",
+    "no_signal": "Không có dữ liệu sử dụng"
+  },
   "policies": {
     "harness": "Ứng dụng gốc",
     "provider": "Nhà cung cấp",

@@ -1,4 +1,25 @@
 {
+  "key_policy": {
+    "duplicate": "此金鑰已存在。",
+    "action": "原則",
+    "title": "金鑰原則 · {{key}}",
+    "name": "金鑰名稱",
+    "local_name": "瀏覽器標籤",
+    "providers": "允許的供應商",
+    "all": "全部",
+    "models": "允許的模型",
+    "add_model": "新增模型",
+    "all_models": "所有模型",
+    "pattern": "模型或萬用字元，例如 gpt-6.2-*",
+    "remove": "移除 {{model}}",
+    "cap": "配額池上限 (%)",
+    "cap_label": "{{provider}} · {{period}} 上限 (%)",
+    "none": "無上限",
+    "5h": "5 小時",
+    "weekly": "每週",
+    "reset": "{{time}} 重設",
+    "no_signal": "無法取得用量"
+  },
   "policies": {
     "harness": "原生用戶端限制",
     "provider": "供應商",

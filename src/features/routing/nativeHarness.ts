@@ -9,23 +9,27 @@ interface HarnessRow {
   allowed: string[];
 }
 
+/** Resolve the provider ID used by CPA's scheduler, including compatible upstreams. */
+export function routingProvider({ family, location }: RoutingMember): string {
+  if (location.kind === 'compat') {
+    const name = location.name.trim().toLowerCase();
+    if (!name || name === 'openai-compatibility') return 'openai-compatibility';
+    return name.startsWith('openai-compatible-') ? name : 'openai-compatible-' + name;
+  }
+  return family === 'interactions' ? 'gemini-interactions' : family.toLowerCase();
+}
+
 /** Include configured rules for offline providers and CPA's built-in native clients. */
 export function harnessRows(rules: NativeHarness, members: RoutingMember[]): HarnessRow[] {
-  const providers = new Set(['claude', 'antigravity', 'gemini-cli', 'codex', 'gemini']);
-  for (const { family, location } of members) {
-    if (location.kind === 'compat') {
-      const name = location.name.trim().toLowerCase();
-      providers.add(
-        !name || name === 'openai-compatibility'
-          ? 'openai-compatibility'
-          : name.startsWith('openai-compatible-')
-            ? name
-            : 'openai-compatible-' + name
-      );
-    } else if (family !== 'unknown') {
-      providers.add(family === 'interactions' ? 'gemini-interactions' : family.toLowerCase());
-    }
-  }
+  const providers = new Set([
+    'claude',
+    'antigravity',
+    'gemini-cli',
+    'codex',
+    'gemini',
+    ...members.map(routingProvider),
+  ]);
+  providers.delete('unknown');
   const normalized = new Map(
     Object.entries(rules).map(([name, allowed]) => [name.trim().toLowerCase(), allowed])
   );

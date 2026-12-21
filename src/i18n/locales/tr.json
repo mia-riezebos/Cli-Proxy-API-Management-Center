@@ -1,4 +1,25 @@
 {
+  "key_policy": {
+    "duplicate": "Bu anahtar zaten var.",
+    "action": "Politika",
+    "title": "Anahtar politikası · {{key}}",
+    "name": "Anahtar adı",
+    "local_name": "Tarayıcı etiketi",
+    "providers": "İzin verilen sağlayıcılar",
+    "all": "Tümü",
+    "models": "İzin verilen modeller",
+    "add_model": "Model ekle",
+    "all_models": "Tüm modeller",
+    "pattern": "Model veya kalıp, ör. gpt-6.2-*",
+    "remove": "{{model}} modelini kaldır",
+    "cap": "Havuz sınırı (%)",
+    "cap_label": "{{provider}} · {{period}} sınırı (%)",
+    "none": "Sınırsız",
+    "5h": "5 saat",
+    "weekly": "Haftalık",
+    "reset": "Sıfırlama {{time}}",
+    "no_signal": "Kullanım verisi yok"
+  },
   "policies": {
     "harness": "Yerel istemci kısıtlamaları",
     "provider": "Sağlayıcı",

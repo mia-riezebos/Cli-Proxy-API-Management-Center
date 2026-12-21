@@ -211,6 +211,7 @@
 
 .apiKeyActions {
   display: flex;
+  flex-wrap: wrap;
   align-self: center;
   align-items: center;
   gap: 2px;

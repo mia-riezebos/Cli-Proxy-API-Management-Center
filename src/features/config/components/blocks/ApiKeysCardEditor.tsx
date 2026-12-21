@@ -12,12 +12,16 @@ import { generateSecureApiKey } from '@/utils/apiKey';
 import { maskApiKey } from '@/utils/format';
 import { isValidApiKeyCharset } from '@/utils/validation';
 import { ApiKeyStrengthMeter } from './ApiKeyStrengthMeter';
+import type { KeyPolicy } from '@/services/api/policies';
+import { changeClientKey } from '../../keyPolicies';
 import styles from './Blocks.module.scss';
 
 interface ApiKeysCardEditorProps {
   value: string;
   disabled?: boolean;
-  onChange: (nextValue: string) => void;
+  policies: KeyPolicy[];
+  onEditPolicy?: (key: string) => void;
+  onChange: (nextValue: string, policies: KeyPolicy[]) => void;
 }
 
 export const ApiKeysCardEditor = memo(function ApiKeysCardEditor(props: ApiKeysCardEditorProps) {
@@ -27,6 +31,8 @@ export const ApiKeysCardEditor = memo(function ApiKeysCardEditor(props: ApiKeysC
 
 function ScopedApiKeysCardEditor({
   value,
+  policies,
+  onEditPolicy,
   disabled,
   onChange,
   apiBase,
@@ -91,15 +97,15 @@ function ScopedApiKeysCardEditor({
     setFormError('');
   };
 
-  const updateApiKeys = (nextKeys: string[]) => {
-    onChange(nextKeys.join('\n'));
-  };
-
   const handleDelete = (apiKeyId: string) => {
     const index = renderApiKeyIds.findIndex((id) => id === apiKeyId);
     if (index < 0) return;
     setApiKeyIds(renderApiKeyIds.filter((id) => id !== apiKeyId));
-    updateApiKeys(apiKeys.filter((_, i) => i !== index));
+    const remaining = apiKeys.filter((_, i) => i !== index);
+    onChange(
+      remaining.join('\n'),
+      remaining.includes(apiKeys[index]) ? policies : changeClientKey(policies, apiKeys[index])
+    );
   };
 
   const handleSave = () => {
@@ -116,6 +122,10 @@ function ScopedApiKeysCardEditor({
     const editingIndex = editingApiKeyId
       ? renderApiKeyIds.findIndex((id) => id === editingApiKeyId)
       : -1;
+    if (apiKeys.some((key, index) => key === trimmed && index !== editingIndex)) {
+      setFormError(t('key_policy.duplicate'));
+      return;
+    }
     const nextKeys =
       editingApiKeyId === null
         ? [...apiKeys, trimmed]
@@ -129,7 +139,12 @@ function ScopedApiKeysCardEditor({
     if (editingApiKeyId === null) {
       setApiKeyIds([...renderApiKeyIds, makeClientId()]);
     }
-    if (nextKeys.join('\n') !== apiKeys.join('\n')) updateApiKeys(nextKeys);
+    if (nextKeys.join('\n') !== apiKeys.join('\n')) {
+      onChange(
+        nextKeys.join('\n'),
+        editingIndex < 0 ? policies : changeClientKey(policies, apiKeys[editingIndex], trimmed)
+      );
+    }
     closeModal();
   };
 
@@ -164,12 +179,21 @@ function ScopedApiKeysCardEditor({
               <span className={styles.apiKeyIndex}>#{index + 1}</span>
               <span className={styles.apiKeyMeta}>
                 <span className={styles.apiKeyName}>
-                  {names[nameFingerprints[index]] ??
+                  {policies.find((policy) => policy.key === key)?.name ||
+                    names[nameFingerprints[index]] ||
                     t('config_management.visual.api_keys.input_label')}
                 </span>
                 <span className={styles.apiKeyValue}>{maskApiKey(String(key || ''))}</span>
               </span>
               <span className={styles.apiKeyActions}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEditPolicy?.(key)}
+                  disabled={disabled}
+                >
+                  {t('key_policy.action')}
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -224,7 +248,7 @@ function ScopedApiKeysCardEditor({
       >
         {/* 两条说明都收进标签后的 InfoTip，并以视觉隐藏副本留给 aria-describedby。 */}
         <Input
-          label={t('config_management.visual.api_keys.name_label')}
+          label={t('key_policy.local_name')}
           hint={t('config_management.visual.api_keys.name_hint')}
           value={nameValue}
           onChange={(event) => setNameValue(event.target.value)}

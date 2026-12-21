@@ -1,4 +1,25 @@
 {
+  "key_policy": {
+    "duplicate": "此密钥已存在。",
+    "action": "策略",
+    "title": "密钥策略 · {{key}}",
+    "name": "密钥名称",
+    "local_name": "浏览器标签",
+    "providers": "允许的提供商",
+    "all": "全部",
+    "models": "允许的模型",
+    "add_model": "添加模型",
+    "all_models": "所有模型",
+    "pattern": "模型或通配符，如 gpt-6.2-*",
+    "remove": "移除 {{model}}",
+    "cap": "配额池上限 (%)",
+    "cap_label": "{{provider}} · {{period}} 上限 (%)",
+    "none": "不限",
+    "5h": "5 小时",
+    "weekly": "每周",
+    "reset": "{{time}} 重置",
+    "no_signal": "无法获取用量"
+  },
   "policies": {
     "harness": "原生客户端限制",
     "provider": "提供商",

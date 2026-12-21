@@ -23,6 +23,7 @@ export function SectionConnectivity({
   validationErrors,
   disabled,
   animateIn,
+  onEditPolicy,
   onChange,
 }: ConfigSectionProps) {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ export function SectionConnectivity({
         />
       </SettingList>
 
-      <ApiKeysField {...fieldProps} />
+      <ApiKeysField {...fieldProps} onEditPolicy={onEditPolicy} />
 
       <SettingList>
         <TextSetting
