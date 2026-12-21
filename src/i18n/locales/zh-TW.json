@@ -1,5 +1,6 @@
 {
   "key_policy": {
+    "daily": "每日",
     "duplicate": "此金鑰已存在。",
     "action": "原則",
     "title": "金鑰原則 · {{key}}",

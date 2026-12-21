@@ -6,6 +6,8 @@
  */
 
 const GROUP_LABEL_KEYS = new Map<string, string>([
+  ['gemini', 'group_gemini_models'],
+  ['claude-gpt', 'group_claude_gpt_models'],
   ['gemini models', 'group_gemini_models'],
   ['claude and gpt models', 'group_claude_gpt_models'],
 ]);

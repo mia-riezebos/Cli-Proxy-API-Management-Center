@@ -91,20 +91,57 @@ test('rotating or deleting a key patches its policy together with access.api-key
 
 test('quota uses the matching masked key, including uncapped windows and missing readings', () => {
   const pools = quotaForKey(report, key);
-  expect(pools.find((pool) => pool.provider === 'claude')?.windows[0]).toEqual({
+  expect(pools.find((pool) => pool.provider === 'claude')?.pools[0].windows[0]).toEqual({
     window: '5h',
     consumed: 5.7,
     cap: null,
     reset: '2026-12-22T02:00:00Z',
   });
-  expect(pools.find((pool) => pool.provider === 'antigravity')).toMatchObject({
+  expect(pools.find((pool) => pool.provider === 'xai')?.pools[0]).toMatchObject({
     cappable: false,
-    reason: 'no utilization signal',
+    reason: 'no usage endpoint polled for this provider',
   });
-  expect(quotaForKey(report, other.key)[0].windows[0].consumed).toBe(0);
+  expect(quotaForKey(report, other.key)[0].pools[0].windows[0].consumed).toBe(0);
   expect(
-    quotaForKey({ ...report, keys: [...report.keys, report.keys[0]] }, key)[0].windows[0].consumed
+    quotaForKey({ ...report, keys: [...report.keys, report.keys[0]] }, key)[0].pools[0].windows[0]
+      .consumed
   ).toBeUndefined();
+});
+
+test('a configured cap stays editable before the pool has a first reading', () => {
+  const cold = { ...report, pools: { devin: { provider: 'devin', cappable: true, accounts: 0 } } };
+  expect(quotaForKey(cold, key)[0].pools[0].windows).toMatchObject([{ window: 'daily', cap: 50 }]);
+  expect(quotaForKey(cold, other.key)[0].pools[0].windows).toEqual([]);
+});
+
+test('grouped pools share one provider selection but keep distinct windows and caps', () => {
+  const providers = quotaForKey(report, key);
+  const groups = providers.find((item) => item.provider === 'antigravity')?.pools;
+  expect(
+    groups?.map((pool) => [pool.id, pool.windows.map((item) => [item.window, item.consumed])])
+  ).toEqual([
+    ['antigravity/gemini', [['weekly', 12]]],
+    ['antigravity/claude-gpt', [['weekly', 7.5]]],
+  ]);
+  expect(
+    providers.find((item) => item.provider === 'devin')?.pools[0].windows.map((item) => item.window)
+  ).toEqual(['daily']);
+  const original = {
+    ...policy,
+    providers: ['antigravity', 'devin'],
+    quota: {
+      'antigravity/gemini': { weekly: 30 },
+      'antigravity/claude-gpt': { weekly: 10 },
+      devin: { daily: 50 },
+    },
+  };
+  const draft = policyDraft([original], key);
+  draft.caps['antigravity/gemini'].weekly = '20';
+  expect(applyPolicy(draft, [original])[0].quota).toEqual({
+    'antigravity/gemini': { weekly: 20 },
+    'antigravity/claude-gpt': { weekly: 10 },
+    devin: { daily: 50 },
+  });
 });
 
 test('the first policy is created from an absent field using an unwrapped, conditional PUT', async () => {

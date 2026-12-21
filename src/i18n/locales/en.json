@@ -1,5 +1,6 @@
 {
   "key_policy": {
+    "daily": "Daily",
     "duplicate": "This key already exists.",
     "action": "Policy",
     "title": "Key policy · {{key}}",

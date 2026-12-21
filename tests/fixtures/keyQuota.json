@@ -1,6 +1,7 @@
 {
-  "providers": {
+  "pools": {
     "codex": {
+      "provider": "codex",
       "cappable": true,
       "accounts": 2,
       "windows": {
@@ -15,6 +16,7 @@
       }
     },
     "claude": {
+      "provider": "claude",
       "cappable": true,
       "accounts": 1,
       "windows": {
@@ -28,9 +30,43 @@
         }
       }
     },
-    "antigravity": {
+    "antigravity/gemini": {
+      "provider": "antigravity",
+      "cappable": true,
+      "accounts": 1,
+      "windows": {
+        "weekly": {
+          "pool_utilization": 32,
+          "resets_at": "2026-12-25T09:30:00Z"
+        }
+      }
+    },
+    "devin": {
+      "provider": "devin",
+      "cappable": true,
+      "accounts": 1,
+      "windows": {
+        "daily": {
+          "pool_utilization": 47,
+          "resets_at": "2026-12-22T00:00:00Z"
+        }
+      }
+    },
+    "antigravity/claude-gpt": {
+      "provider": "antigravity",
+      "cappable": true,
+      "accounts": 1,
+      "windows": {
+        "weekly": {
+          "pool_utilization": 25,
+          "resets_at": "2026-12-27T00:00:00Z"
+        }
+      }
+    },
+    "xai": {
+      "provider": "xai",
       "cappable": false,
-      "reason": "no utilization signal"
+      "reason": "no usage endpoint polled for this provider"
     }
   },
   "keys": [
@@ -61,6 +97,27 @@
             "consumed": 9.1,
             "cap": 10,
             "resets_at": "2026-12-28T15:00:00Z"
+          }
+        },
+        "antigravity/gemini": {
+          "weekly": {
+            "consumed": 12,
+            "cap": 30,
+            "resets_at": "2026-12-25T09:30:00Z"
+          }
+        },
+        "antigravity/claude-gpt": {
+          "weekly": {
+            "consumed": 7.5,
+            "cap": 10,
+            "resets_at": "2026-12-27T00:00:00Z"
+          }
+        },
+        "devin": {
+          "daily": {
+            "consumed": 41.3,
+            "cap": 50,
+            "resets_at": "2026-12-22T00:00:00Z"
           }
         }
       }

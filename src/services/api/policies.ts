@@ -2,7 +2,7 @@ import { apiClient } from './client';
 import { guardConfigConnection, isMissingConfigValue } from './configValue';
 
 export type NativeHarness = Record<string, string[]>;
-export const windows = ['5h', 'weekly'] as const;
+export const windows = ['5h', 'daily', 'weekly'] as const;
 export type QuotaWindow = (typeof windows)[number];
 type Windows<T> = Partial<Record<QuotaWindow, T>>;
 
@@ -15,6 +15,7 @@ export interface KeyPolicy {
 }
 
 interface Pool {
+  provider: string;
   cappable: boolean;
   accounts?: number;
   reason?: string;
@@ -22,7 +23,7 @@ interface Pool {
 }
 
 interface KeyQuota {
-  providers: Record<string, Pool>;
+  pools: Record<string, Pool>;
   keys: {
     name: string;
     key_masked: string;
@@ -41,20 +42,32 @@ export function quotaForKey(report: KeyQuota, key: string) {
   const masked = key.length > 4 ? prefix + '…' + key.slice(-4) : '…';
   const matches = report.keys.filter((entry) => entry.key_masked === masked);
   const usage = matches.length === 1 ? matches[0].usage : undefined;
-  return Object.entries(report.providers).map(([provider, pool]) => ({
-    provider,
+  const pools = Object.entries(report.pools).map(([id, pool]) => ({
+    id,
+    provider: pool.provider,
+    group: id.includes('/') ? id.slice(id.indexOf('/') + 1) : '',
     cappable: pool.cappable,
     reason: pool.reason,
-    windows: windows.map((window) => {
-      const current = usage?.[provider]?.[window];
-      return {
-        window,
-        consumed: current?.consumed ?? (usage ? 0 : undefined),
-        cap: current?.cap,
-        reset: current?.resets_at || pool.windows?.[window]?.resets_at,
-      };
-    }),
+    windows: windows
+      // Before the first pool reading, CPA still reports configured caps in key usage.
+      .filter((window) => pool.windows?.[window] || usage?.[id]?.[window])
+      .map((window) => {
+        const current = usage?.[id]?.[window];
+        return {
+          window,
+          consumed: current?.consumed ?? (usage ? 0 : undefined),
+          cap: current?.cap,
+          reset: current?.resets_at || pool.windows?.[window]?.resets_at,
+        };
+      }),
   }));
+  const byProvider = new Map<string, typeof pools>();
+  for (const pool of pools) {
+    const group = byProvider.get(pool.provider);
+    if (group) group.push(pool);
+    else byProvider.set(pool.provider, [pool]);
+  }
+  return Array.from(byProvider, ([provider, pools]) => ({ provider, pools }));
 }
 
 /** Read current consumption independently of the policy draft. */

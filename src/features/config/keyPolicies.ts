@@ -21,8 +21,8 @@ export interface PolicyDraft {
 export function policyDraft(policies: KeyPolicy[], key: string): PolicyDraft {
   const policy = policies.find((item) => item.key === key);
   const caps = Object.fromEntries(
-    Object.entries(policy?.quota ?? {}).map(([provider, limits]) => [
-      provider,
+    Object.entries(policy?.quota ?? {}).map(([pool, limits]) => [
+      pool,
       Object.fromEntries(windows.map((window) => [window, String(limits?.[window] ?? '')])),
     ])
   );
@@ -41,10 +41,10 @@ export function applyPolicy(draft: PolicyDraft, policies: KeyPolicy[]): KeyPolic
   const name = draft.name.trim();
   const models = [...new Set(draft.models.map((model) => model.trim()).filter(Boolean))];
   const quota: KeyPolicy['quota'] = {};
-  for (const [provider, caps] of Object.entries(draft.caps)) {
+  for (const [pool, caps] of Object.entries(draft.caps)) {
     const limits = Object.entries(caps).filter(([, value]) => value !== '');
     if (!limits.length) continue;
-    quota[provider] = Object.fromEntries(limits.map(([window, value]) => [window, Number(value)]));
+    quota[pool] = Object.fromEntries(limits.map(([window, value]) => [window, Number(value)]));
   }
   const next: KeyPolicy = { key };
   if (name) next.name = name;

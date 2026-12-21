@@ -1,5 +1,6 @@
 {
   "key_policy": {
+    "daily": "Hàng ngày",
     "duplicate": "Khóa này đã tồn tại.",
     "action": "Chính sách",
     "title": "Chính sách khóa · {{key}}",

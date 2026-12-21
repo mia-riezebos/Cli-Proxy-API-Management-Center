@@ -7,6 +7,10 @@ import { Input } from '@/components/ui/Input';
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox';
 import { IconX } from '@/components/ui/icons';
 import { providerLabel } from '@/features/dashboard/utils';
+import { QuotaMeter } from '@/features/quota/components/QuotaMeter';
+import bodyStyles from '@/features/quota/components/QuotaBody.module.scss';
+import { bindQuotaClasses } from '@/features/quota/types';
+import { resolveAntigravityGroupLabelKey } from '@/features/quota/providers/antigravity/labels';
 import { apiClient } from '@/services/api/client';
 import { fetchKeyQuota, readKeyPolicies, type KeyPolicy } from '@/services/api/policies';
 import { maskApiKey } from '@/utils/format';
@@ -20,6 +24,7 @@ import {
 } from '../../keyPolicies';
 import styles from './KeyPolicyDialog.module.scss';
 
+const quotaClasses = bindQuotaClasses(bodyStyles, 'QuotaBody.module.scss');
 const QUOTA_REFRESH_MS = 15_000;
 type Quota = Awaited<ReturnType<typeof fetchKeyQuota>>;
 
@@ -203,73 +208,110 @@ function PolicyFields({
       )}
       {quota
         ?.filter((item) => permits(providers, item.provider))
-        .map(({ provider, cappable, reason, windows }) => {
+        .map(({ provider, pools }) => {
           const label = providerLabel(provider, provider);
           return (
             <section className={styles.pool} key={provider} aria-label={label}>
               <div className={styles.poolTitle}>
                 <strong>{label}</strong>
-                <span>
-                  {cappable
-                    ? t('key_policy.cap')
-                    : reason === 'no utilization signal'
-                      ? t('key_policy.no_signal')
-                      : reason}
-                </span>
+                {pools.some((pool) => pool.cappable && pool.windows.length > 0) && (
+                  <span>{t('key_policy.cap')}</span>
+                )}
               </div>
-              {cappable &&
-                windows.map(({ window, consumed, reset }) => {
-                  const period = t('key_policy.' + window);
-                  const value = caps[provider]?.[window] ?? '';
-                  const limit = value === '' ? 100 : Number(value);
-                  const used = consumed === undefined ? '—' : consumed + '%';
-                  const reached = consumed !== undefined && consumed >= limit;
+              {pools.map((pool) => {
+                const groupKey =
+                  provider === 'antigravity' && resolveAntigravityGroupLabelKey(pool.group);
+                const group = groupKey ? t('antigravity_quota.' + groupKey) : pool.group;
+                if (!pool.cappable || pool.windows.length === 0) {
                   return (
-                    <div key={window} className={styles.window}>
-                      <div className={styles.usage}>
-                        <div className={styles.details}>
-                          <span>
-                            {period} · <strong>{used}</strong>
-                            {value !== '' && ' / ' + value + '%'}
-                          </span>
-                          {reset && (
-                            <time dateTime={reset}>
-                              {t('key_policy.reset', { time: times.format(new Date(reset)) })}
-                            </time>
-                          )}
-                        </div>
-                        <progress
-                          aria-label={label + ' · ' + period}
-                          max={limit > 0 ? limit : 1}
-                          value={limit === 0 ? 1 : (consumed ?? 0)}
-                          className={reached ? styles.reached : undefined}
-                        />
-                      </div>
-                      <Input
-                        type="number"
-                        step="any"
-                        min={0}
-                        max={100}
-                        inputMode="decimal"
-                        value={value}
-                        aria-label={t('key_policy.cap_label', { provider: label, period })}
-                        placeholder={t('key_policy.none')}
-                        onChange={(event) =>
+                    <div key={pool.id} className={quotaClasses.quotaAmount}>
+                      {group && group + ' · '}
+                      {pool.reason || t('key_policy.no_signal')}
+                    </div>
+                  );
+                }
+                return (
+                  <div key={pool.id} className={styles.windows}>
+                    {group && (
+                      <div className={quotaClasses.antigravityQuotaGroupTitle}>{group}</div>
+                    )}
+                    {pool.windows.map((reading) => (
+                      <CapRow
+                        key={reading.window}
+                        reading={reading}
+                        times={times}
+                        label={group ? label + ' · ' + group : label}
+                        value={caps[pool.id]?.[reading.window] ?? ''}
+                        onChange={(value) =>
                           update({
                             ...draft,
                             caps: {
                               ...caps,
-                              [provider]: { ...caps[provider], [window]: event.target.value },
+                              [pool.id]: { ...caps[pool.id], [reading.window]: value },
                             },
                           })
                         }
                       />
-                    </div>
-                  );
-                })}
+                    ))}
+                  </div>
+                );
+              })}
             </section>
           );
         })}
+    </div>
+  );
+}
+
+interface CapRowProps {
+  reading: Quota[number]['pools'][number]['windows'][number];
+  times: Intl.DateTimeFormat;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function CapRow({
+  reading: { window, consumed, reset },
+  times,
+  label,
+  value,
+  onChange,
+}: CapRowProps) {
+  const { t } = useTranslation();
+  const period = t('key_policy.' + window);
+  const limit = value === '' ? 100 : Number(value);
+  const percent = limit === 0 ? 100 : consumed === undefined ? null : (100 * consumed) / limit;
+  return (
+    <div className={styles.window}>
+      <div className={quotaClasses.quotaRow}>
+        <div className={styles.details}>
+          <span className={quotaClasses.quotaModel}>
+            {period} ·{' '}
+            <strong className={quotaClasses.quotaPercent}>
+              {consumed === undefined ? '—' : consumed + '%'}
+            </strong>
+            {value !== '' && ' / ' + value + '%'}
+          </span>
+          {reset && (
+            <time dateTime={reset}>
+              {t('key_policy.reset', { time: times.format(new Date(reset)) })}
+            </time>
+          )}
+        </div>
+        <QuotaMeter classes={quotaClasses} percent={percent} consumed />
+      </div>
+      <Input
+        type="number"
+        step="any"
+        min={0}
+        max={100}
+        inputMode="decimal"
+        value={value}
+        aria-label={t('key_policy.cap_label', { provider: label, period })}
+        placeholder={t('key_policy.none')}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </div>
   );
 }

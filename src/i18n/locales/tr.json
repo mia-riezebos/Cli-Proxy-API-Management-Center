@@ -1,5 +1,6 @@
 {
   "key_policy": {
+    "daily": "Günlük",
     "duplicate": "Bu anahtar zaten var.",
     "action": "Politika",
     "title": "Anahtar politikası · {{key}}",
