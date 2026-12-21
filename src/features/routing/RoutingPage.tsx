@@ -47,6 +47,7 @@ import {
 } from './logic';
 import { ChangeReviewDialog } from './components/ChangeReviewDialog';
 import { PolicyPanel } from './components/PolicyPanel';
+import { NativeHarnessDialog } from './components/NativeHarnessDialog';
 import { RoutingSaveBar } from './components/RoutingSaveBar';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
 import { TierLadder } from './components/TierLadder';
@@ -89,6 +90,7 @@ export function RoutingPage() {
   const [error, setError] = useState<string | null>(null);
   const [model, setModel] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [harnessOpen, setHarnessOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [weightEdit, setWeightEdit] = useState<{ key: string; session: number } | null>(null);
   const [weightOpen, setWeightOpen] = useState(false);
@@ -387,7 +389,18 @@ export function RoutingPage() {
         <h1 className={styles.title} data-reveal>
           {t('routing.title')}
         </h1>
+        <Button
+          variant="secondary"
+          disabled={!connected || loading || saving || !board}
+          onClick={() => setHarnessOpen(true)}
+        >
+          {t('policies.harness')}
+        </Button>
       </header>
+
+      {harnessOpen && board && connected && (
+        <NativeHarnessDialog members={board.members} onClose={() => setHarnessOpen(false)} />
+      )}
 
       {renderBody()}
 

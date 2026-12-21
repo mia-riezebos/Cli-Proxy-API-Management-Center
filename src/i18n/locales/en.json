@@ -1,4 +1,13 @@
 {
+  "policies": {
+    "harness": "Native harness",
+    "provider": "Provider",
+    "restrict": "Restrict {{provider}}",
+    "unrestricted": "Unrestricted",
+    "restricted": "Restricted",
+    "blocked": "Block all",
+    "conflict": "Configuration changed. Reopen this editor to load the latest settings."
+  },
   "recovery": {
     "sign_in": "Sign in again",
     "sign_in_required": "Sign-in required",

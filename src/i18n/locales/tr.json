@@ -1,4 +1,13 @@
 {
+  "policies": {
+    "harness": "Yerel istemci kısıtlamaları",
+    "provider": "Sağlayıcı",
+    "restrict": "{{provider}} sağlayıcısını kısıtla",
+    "unrestricted": "Kısıtlamasız",
+    "restricted": "Kısıtlı",
+    "blocked": "Tümünü engelle",
+    "conflict": "Yapılandırma değişti. Güncel ayarları yüklemek için düzenleyiciyi yeniden açın."
+  },
   "recovery": {
     "sign_in": "Yeniden oturum aç",
     "sign_in_required": "Oturum açmak gerekiyor",

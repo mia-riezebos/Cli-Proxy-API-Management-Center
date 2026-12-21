@@ -1,4 +1,13 @@
 {
+  "policies": {
+    "harness": "原生客户端限制",
+    "provider": "提供商",
+    "restrict": "限制 {{provider}}",
+    "unrestricted": "无限制",
+    "restricted": "已限制",
+    "blocked": "全部阻止",
+    "conflict": "配置已更改。请重新打开编辑器以加载最新设置。"
+  },
   "recovery": {
     "sign_in": "重新登录",
     "sign_in_required": "需要重新登录",

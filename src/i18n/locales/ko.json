@@ -1,4 +1,13 @@
 {
+  "policies": {
+    "harness": "기본 클라이언트 제한",
+    "provider": "제공업체",
+    "restrict": "{{provider}} 제한",
+    "unrestricted": "제한 없음",
+    "restricted": "제한됨",
+    "blocked": "모두 차단",
+    "conflict": "구성이 변경되었습니다. 편집기를 다시 열어 최신 설정을 불러오세요."
+  },
   "recovery": {
     "sign_in": "다시 로그인",
     "sign_in_required": "로그인 필요",

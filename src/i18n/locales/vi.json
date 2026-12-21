@@ -1,4 +1,13 @@
 {
+  "policies": {
+    "harness": "Ứng dụng gốc",
+    "provider": "Nhà cung cấp",
+    "restrict": "Giới hạn {{provider}}",
+    "unrestricted": "Không giới hạn",
+    "restricted": "Có giới hạn",
+    "blocked": "Chặn tất cả",
+    "conflict": "Cấu hình đã thay đổi. Mở lại trình chỉnh sửa để tải cài đặt mới nhất."
+  },
   "recovery": {
     "sign_in": "Đăng nhập lại",
     "sign_in_required": "Cần đăng nhập",

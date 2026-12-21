@@ -1,0 +1,74 @@
+.matrix {
+  container-type: inline-size;
+  font-size: 14px;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: minmax(155px, 2fr) repeat(3, 1fr) 1.65fr 1.35fr;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.head {
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+  padding-top: 0;
+  span:first-child {
+    text-align: left;
+  }
+}
+
+.row {
+  border-top: 1px solid var(--border-color);
+}
+
+.provider {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.choice {
+  justify-content: center;
+  min-height: 36px;
+}
+
+.format {
+  display: none;
+}
+
+@container (max-width: 720px) {
+  .head {
+    display: none;
+  }
+  .row {
+    grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+    gap: 4px 12px;
+    &:nth-child(2) {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+  .provider {
+    grid-column: 1 / -1;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .format {
+    display: block;
+  }
+  .row .choice {
+    justify-content: flex-start;
+    &:has(input:disabled) {
+      display: none;
+    }
+  }
+}
