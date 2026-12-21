@@ -40,8 +40,6 @@ export interface ConfigFieldSearchEntry {
 /** DOM id for a field anchor — kept in one place so the index and the anchors agree. */
 export const configFieldDomId = (fieldId: string) => `cfg-field-${fieldId}`;
 
-type Translate = (key: string) => string;
-
 // Compact helper: every label/hint key lives under config_management.visual.
 const L = (key: string) => `config_management.visual.${key}`;
 
@@ -658,7 +656,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
     sectionId: 'extensions',
     labelKey: L('sections.system.plugins_enabled'),
     hintKey: L('sections.system.plugins_enabled_desc'),
-    yamlKeys: ['plugins'],
+    yamlKeys: ['plugins', 'enabled'],
   },
   {
     fieldId: 'pluginStoreSources',
@@ -868,57 +866,13 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
 ];
 
-const MAX_RESULTS = 8;
-
 const CONFIG_FIELD_BY_ID = new Map<string, ConfigFieldSearchEntry>(
   CONFIG_FIELD_SEARCH_INDEX.map((entry) => [entry.fieldId, entry])
 );
-
-const PREPARED_SEARCH_INDEX = CONFIG_FIELD_SEARCH_INDEX.map((entry) => ({
-  entry,
-  yamlLower: (entry.yamlKeys ?? []).join('.').toLowerCase(),
-  keywordsLower: (entry.keywords ?? []).join(' ').toLowerCase(),
-}));
 
 export function findConfigFieldById(
   fieldId: string | null | undefined
 ): ConfigFieldSearchEntry | undefined {
   if (!fieldId) return undefined;
   return CONFIG_FIELD_BY_ID.get(fieldId);
-}
-
-/**
- * Lowercase substring search over label + qualifier + hint + YAML keys + keywords.
- * Returns the best ~8 matches, label/qualifier hits ranked above alias-only hits.
- */
-export function searchConfigFields(query: string, t: Translate): ConfigFieldSearchEntry[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-
-  const scored: { entry: ConfigFieldSearchEntry; score: number }[] = [];
-
-  for (const { entry, yamlLower, keywordsLower } of PREPARED_SEARCH_INDEX) {
-    const label = t(entry.labelKey).toLowerCase();
-
-    let score = Number.POSITIVE_INFINITY;
-    if (label.startsWith(q)) {
-      score = 0;
-    } else if (label.includes(q)) {
-      score = 1;
-    } else if (
-      keywordsLower.includes(q) ||
-      (entry.qualifierKey !== undefined && t(entry.qualifierKey).toLowerCase().includes(q))
-    ) {
-      score = 2;
-    } else if (yamlLower.includes(q)) {
-      score = 3;
-    } else if (entry.hintKey !== undefined && t(entry.hintKey).toLowerCase().includes(q)) {
-      score = 4;
-    }
-
-    if (Number.isFinite(score)) scored.push({ entry, score });
-  }
-
-  scored.sort((a, b) => a.score - b.score);
-  return scored.slice(0, MAX_RESULTS).map((item) => item.entry);
 }

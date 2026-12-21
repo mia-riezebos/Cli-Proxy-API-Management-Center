@@ -13,6 +13,7 @@ test('every page and every form field can be found by its translated label and c
     const paths = (query: string) => searchConsole(index, query).map((result) => result.path);
     for (const entry of index) {
       expect(entry.label).not.toMatch(/{{|returned an object/);
+      expect(searchConsole(index, entry.label)).toContain(entry);
     }
     for (const { items } of destinations(true)) {
       for (const item of items) expect(paths(t(item.labelKey))).toContain(item.path);
@@ -38,6 +39,13 @@ test('search resolves policy fields, routing, request logging and legacy names w
     ['dashboard', '/'],
     ['YAML', '/config?mode=source'],
     ['credential request retries', '/auth-files'],
+    ['disabled models', '/auth-files/oauth-excluded'],
+    ['TURN password', '/config?field=codexLiveMediaRelayICEServers'],
+    ['Matching URL prefix', '/config?field=pluginStoreAuth'],
+    ['plugins.enabled', '/config?field=pluginsEnabled'],
+    ['Remote Management', '/config?field=rmAllowRemote'],
+    ['Message positions', '/config?field=payloadReplaceRules'],
+    ['Source Protocol', '/config?section=payload'],
     ['use max completion tokens', '/ai-providers'],
   ])
     expect({ query, path: searchConsole(index, query)[0]?.path }).toEqual({ query, path });

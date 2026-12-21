@@ -17,10 +17,90 @@ export type SearchResult = {
 // Record settings need a user-selected account, provider or key. Index labels only.
 const recordFields = [
   [
+    '/config?field=apiKeys',
+    'keys',
+    'config_management.visual.api_keys',
+    'add generate edit_title name_label strength.label',
+  ],
+  ['/config?field=apiKeys', 'keys', 'key_policy', '5h daily weekly'],
+  ['/config?field=tlsEnable', 'connectivity', 'config_management.visual.sections.tls', 'title'],
+  [
+    '/config?field=rmAllowRemote',
+    'connectivity',
+    'config_management.visual.sections.remote',
+    'title',
+  ],
+  [
+    '/config?field=discoveryEnabled',
+    'connectivity',
+    'config_management.visual.serverExtras',
+    'discoveryTitle',
+  ],
+  [
+    '/config?field=modelCatalog',
+    'advanced',
+    'config_management.visual.additions.modelCatalogs',
+    'title',
+  ],
+  [
+    '/config?field=oauthErrorRules',
+    'advanced',
+    'config_management.visual.additions',
+    'oauthTitle oauthErrorRules.channel',
+  ],
+  [
+    '/config?field=oauthErrorRules',
+    'advanced',
+    'providersPage.errorRules',
+    'status action matchType matchValue',
+  ],
+  [
+    '/config?field=codexLiveMediaRelayICEServers',
+    'advanced',
+    'config_management.visual.additions',
+    'iceURLs iceUsername iceCredential',
+  ],
+  [
+    '/config?field=pluginStoreSources',
+    'extensions',
+    'config_management.visual.sections.system',
+    'plugin_store_sources_label',
+  ],
+  [
+    '/config?field=pluginStoreAuth',
+    'extensions',
+    'config_management.visual.sections.system',
+    'store_auth_match store_auth_type store_auth_apply_to store_auth_token_env store_auth_username_env store_auth_password_env store_auth_header_name store_auth_header_value_env store_auth_allow_insecure',
+  ],
+  [
+    '/config?section=payload',
+    'payload',
+    'config_management.visual.payload_rules',
+    'models model_name provider_type params json_path param_type param_value from_protocol headers header_name header_value match notMatch exist notExist condition_path condition_value',
+  ],
+  [
+    '/config?field=payloadFilterRules',
+    'payload',
+    'config_management.visual.payload_rules',
+    'remove_params json_path_filter',
+  ],
+  [
+    '/config?field=payloadReplaceRules',
+    'payload',
+    'config_management.visual.payload_replace',
+    'target replacements target_positions from to target_selector target_paths from_or_pattern replacement_type literal regex pattern',
+  ],
+  [
+    '/auth-files/oauth-model-alias',
+    'aliases',
+    'oauth_model_alias',
+    'alias_fork_label view_mode_diagram view_mode_list',
+  ],
+  [
     '/auth-files',
     'accounts',
     'auth_files',
-    'prefix_label proxy_url_label priority_label weight_label disable_cooling_label use_siwc_label websockets_label using_api_label policy_retry_label policy_aliases_label policy_rules_label note_label excluded_models_label headers_label cooldown_reset_button display_options_label sort_label page_size_label',
+    'prefix_label proxy_url_label priority_label weight_label disable_cooling_label use_siwc_label websockets_label using_api_label policy_retry_label policy_aliases_label policy_alias_name policy_alias_display_name policy_alias_fork policy_alias_force_mapping policy_rules_label note_label excluded_models_label headers_label cooldown_reset_button display_options_label sort_label page_size_label',
   ],
   [
     '/ai-providers',
@@ -120,8 +200,10 @@ export function consoleIndex(
       if (item.section === 'common')
         aliases.push(t('nav.config_management'), 'settings', '/settings');
       if (item.path === '/quick-start') aliases.push('APIKEY.FUN');
-      if (item.path === '/auth-files/oauth-model-alias') aliases.push('oauth.model-alias');
-      if (item.path === '/auth-files/oauth-excluded') aliases.push('oauth.excluded-models');
+      if (item.path === '/auth-files/oauth-model-alias')
+        aliases.push('oauth.model-alias', t('model_rules.kind_alias'));
+      if (item.path === '/auth-files/oauth-excluded')
+        aliases.push('oauth.excluded-models', t('model_rules.kind_excluded'));
       results.push({
         label: t(item.labelKey),
         context: t('console.' + group.id),

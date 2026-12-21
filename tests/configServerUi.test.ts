@@ -1,3 +1,4 @@
+import { consoleIndex, searchConsole } from '@/components/layout/consoleSearch';
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -7,7 +8,7 @@ import { DEFAULT_VISUAL_VALUES } from '@/types/visualConfig';
 import { SectionConnectivity } from '@/features/config/components/sections/SectionConnectivity';
 import { SectionDiscovery } from '@/features/config/components/sections/SectionDiscovery';
 import { FIELD_VALUE_KEYS, SECTION_VALIDATION_FIELDS } from '@/features/config/constants';
-import { CONFIG_FIELD_SEARCH_INDEX, searchConfigFields } from '@/features/config/searchIndex';
+import { CONFIG_FIELD_SEARCH_INDEX } from '@/features/config/searchIndex';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
 const props = { values: DEFAULT_VISUAL_VALUES, disabled: false, onChange: () => {} };
@@ -41,9 +42,9 @@ describe('server configuration UI', () => {
       if (entry.hintKey) expect(markup).toContain(escapeText(translations.t(entry.hintKey)));
       const path = entry.yamlKeys!.join('.');
       expect(path).toMatch(/^server\.(server-id|trusted-proxies|discovery\.)/);
-      expect(
-        searchConfigFields(path, (key) => translations.t(key)).map((e) => e.fieldId)
-      ).toContain(entry.fieldId);
+      expect(searchConsole(consoleIndex(translations.t, true), path).map((e) => e.path)).toContain(
+        '/config?field=' + entry.fieldId
+      );
     }
     expect(SECTION_VALIDATION_FIELDS.connectivity).toEqual([
       'port',

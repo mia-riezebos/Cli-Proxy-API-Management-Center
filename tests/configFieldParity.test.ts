@@ -11,6 +11,7 @@ import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
+import { consoleIndex, searchConsole } from '@/components/layout/consoleSearch';
 import { SectionExtensions } from '@/features/config/components/sections/SectionExtensions';
 import { SectionAdvanced } from '@/features/config/components/sections/SectionAdvanced';
 import { SectionConnectivity } from '@/features/config/components/sections/SectionConnectivity';
@@ -25,11 +26,7 @@ import {
   FIELD_VALUE_KEYS,
   SECTION_VALIDATION_FIELDS,
 } from '@/features/config/constants';
-import {
-  CONFIG_FIELD_SEARCH_INDEX,
-  findConfigFieldById,
-  searchConfigFields,
-} from '@/features/config/searchIndex';
+import { CONFIG_FIELD_SEARCH_INDEX, findConfigFieldById } from '@/features/config/searchIndex';
 import { getVisualConfigValidationErrors } from '@/hooks/useVisualConfig';
 import { DEFAULT_VISUAL_VALUES } from '@/types/visualConfig';
 
@@ -151,7 +148,7 @@ describe('search hints are explanations the page still renders', () => {
       });
     }
     // A query matching only removed copy finds nothing (the old "Log to File" description).
-    expect(searchConfigFields('save logs to files', (key) => translations.t(key))).toEqual([]);
+    expect(searchConsole(consoleIndex(translations.t, true), 'save logs to files')).toEqual([]);
   });
 });
 
@@ -239,7 +236,9 @@ describe('v8 YAML search paths', () => {
   ]) {
     test(`indexes ${path}`, () => {
       expect(findConfigFieldById(fieldId)?.yamlKeys?.join('.')).toBe(path);
-      expect(searchConfigFields(path, () => '').map((entry) => entry.fieldId)).toContain(fieldId);
+      expect(
+        searchConsole(consoleIndex(i18n.getFixedT('en'), true), path).map((entry) => entry.path)
+      ).toContain('/config?field=' + fieldId);
     });
   }
 });

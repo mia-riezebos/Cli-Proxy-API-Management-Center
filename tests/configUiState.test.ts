@@ -1,10 +1,7 @@
+import { consoleIndex, searchConsole } from '@/components/layout/consoleSearch';
 import { describe, expect, test } from 'bun:test';
 import { COMMON_FIELD_IDS, CONFIG_TAB_IDS, FIELD_VALUE_KEYS } from '@/features/config/constants';
-import {
-  CONFIG_FIELD_SEARCH_INDEX,
-  findConfigFieldById,
-  searchConfigFields,
-} from '@/features/config/searchIndex';
+import { CONFIG_FIELD_SEARCH_INDEX, findConfigFieldById } from '@/features/config/searchIndex';
 import {
   buildHeaderMeta,
   countSectionErrors,
@@ -169,7 +166,12 @@ describe('Antigravity credits UI and search', () => {
       expect(COMMON_FIELD_IDS).not.toContain(field);
     }
     for (const query of ['switch-project', 'switch-preview-model', 'quota-exceeded']) {
-      expect(searchConfigFields(query, (key) => key)).toEqual([]);
+      expect(
+        searchConsole(
+          consoleIndex((key) => key, true),
+          query
+        )
+      ).toEqual([]);
     }
   });
 
@@ -184,7 +186,9 @@ describe('Antigravity credits UI and search', () => {
       const translate = (key: string): string =>
         key === entry?.labelKey ? sections.advanced.antigravity_credits : key;
       for (const query of [sections.advanced.antigravity_credits, 'antigravity-credits']) {
-        expect(searchConfigFields(query, translate)).toContainEqual(entry);
+        expect(searchConsole(consoleIndex(translate, true), query).map((e) => e.path)).toContain(
+          '/config?field=quotaAntigravityCredits'
+        );
       }
     }
   });

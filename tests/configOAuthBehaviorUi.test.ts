@@ -1,3 +1,4 @@
+import { consoleIndex, searchConsole } from '@/components/layout/consoleSearch';
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -10,7 +11,7 @@ import { SectionAdvanced } from '@/features/config/components/sections/SectionAd
 import { SectionNetwork } from '@/features/config/components/sections/SectionNetwork';
 import { SectionOAuthBehavior } from '@/features/config/components/sections/SectionOAuthBehavior';
 import { CodexLiveICEServersEditor } from '@/features/config/components/blocks/CodexLiveICEServersEditor';
-import { CONFIG_FIELD_SEARCH_INDEX, searchConfigFields } from '@/features/config/searchIndex';
+import { CONFIG_FIELD_SEARCH_INDEX } from '@/features/config/searchIndex';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
 const noop = () => {};
@@ -95,17 +96,18 @@ describe('OAuth behavior configuration UI', () => {
 
   test('Google(SIWG) search results name the provider next to the generic field labels', () => {
     const t = (key: string) => translations.t(key);
-    const results = searchConfigFields('client', t).filter((entry) =>
-      entry.fieldId.startsWith('googleUltra')
+    const index = consoleIndex(t, true);
+    const results = searchConsole(index, 'client').filter((entry) =>
+      entry.path?.startsWith('/config?field=googleUltra')
     );
-    expect(results.map((entry) => entry.fieldId).sort()).toEqual([
+    expect(results.map((entry) => entry.path?.split('=')[1]).sort()).toEqual([
       'googleUltraClientId',
       'googleUltraClientSecret',
       'googleUltraClientVersion',
     ]);
-    for (const entry of results) expect(t(entry.qualifierKey!)).toBe('Google(SIWG)');
-    expect(searchConfigFields('x-goog-api-client', t).map((entry) => entry.fieldId)).toEqual([
-      'googleUltraClientVersion',
+    for (const entry of results) expect(entry.label).toContain('Google(SIWG)');
+    expect(searchConsole(index, 'x-goog-api-client').map((entry) => entry.path)).toEqual([
+      '/config?field=googleUltraClientVersion',
     ]);
   });
 

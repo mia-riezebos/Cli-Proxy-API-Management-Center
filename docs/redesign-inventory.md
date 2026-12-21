@@ -50,7 +50,7 @@ The 111 anchors include grouped editors. Common repeats host, port, keys, proxy,
 | advanced | Disable request cloaking | `upstream.claude.disable-claude-cloak-mode` |
 | advanced | Disable request cloaking | `upstream.codex.disable-codex-cloaking` |
 | advanced | Enable Antigravity Signature Cache | `oauth.providers.antigravity.signature-cache-enabled` |
-| advanced | Enable Plugin System | `plugins` |
+| advanced | Enable Plugin System | `plugins.enabled` |
 | advanced | Enable connection pooling | `oauth.providers.antigravity.connection-pool.enabled` |
 | advanced | Enable media relay | `oauth.providers.codex.live-media-relay.enabled` |
 | advanced | Fallback timezone | `upstream.claude.header-defaults.timezone` |
