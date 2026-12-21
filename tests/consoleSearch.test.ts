@@ -42,6 +42,7 @@ test('search resolves policy fields, routing, request logging and legacy names w
     ['disabled models', '/auth-files/oauth-excluded'],
     ['TURN password', '/config?field=codexLiveMediaRelayICEServers'],
     ['Matching URL prefix', '/config?field=pluginStoreAuth'],
+    ['server.tls.enable', '/config?field=tlsEnable'],
     ['plugins.enabled', '/config?field=pluginsEnabled'],
     ['Remote Management', '/config?field=rmAllowRemote'],
     ['Message positions', '/config?field=payloadReplaceRules'],

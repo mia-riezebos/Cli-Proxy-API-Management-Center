@@ -376,9 +376,7 @@ describe('v8 scalar read/write path parity', () => {
                   : 'fixture-updated';
       const config = runVisualConfig(fixture, [{ [field]: value }]);
       const output = config.applyVisualChangesToYaml(fixture);
-      const path = [...entry.yamlKeys!];
-      if (field === 'tlsEnable') path.push('enable');
-      if (field === 'pluginsEnabled') path.push('enabled');
+      const path = entry.yamlKeys!;
       const expected =
         field === 'apiKeysText' ? [value] : numericFields.has(field) ? Number(value) : value;
       expect(

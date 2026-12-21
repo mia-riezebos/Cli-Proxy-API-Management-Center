@@ -374,7 +374,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
     fieldId: 'tlsEnable',
     sectionId: 'connectivity',
     labelKey: L('sections.tls.enable'),
-    yamlKeys: ['server', 'tls'],
+    yamlKeys: ['server', 'tls', 'enable'],
     keywords: ['tls', 'ssl', 'https'],
   },
   {

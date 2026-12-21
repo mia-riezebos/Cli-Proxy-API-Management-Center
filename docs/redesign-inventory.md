@@ -90,7 +90,7 @@ The 111 anchors include grouped editors. Common repeats host, port, keys, proxy,
 | connectivity | Deployment ID | `server.server-id` |
 | connectivity | Disable Control Panel | `management.disable-control-panel` |
 | connectivity | Disable Panel Auto Updates | `management.disable-auto-update-panel` |
-| connectivity | Enable TLS | `server.tls` |
+| connectivity | Enable TLS | `server.tls.enable` |
 | connectivity | Enable discovery | `server.discovery.enabled` |
 | connectivity | Exclude interfaces | `server.discovery.interfaces.exclude` |
 | connectivity | Global GitHub Token | `server.github-token` |
