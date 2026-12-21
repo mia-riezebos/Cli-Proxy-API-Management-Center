@@ -14,7 +14,7 @@ import { getValidationMessage } from '../blocks/shared';
 import { StringListEditor } from '../blocks/StringListEditor';
 import { SectionDiscovery } from './SectionDiscovery';
 
-/** 01 接入与认证：服务地址、端口、认证目录、API 密钥 + TLS / 远程管理折叠组。 */
+/** 服务地址、端口、认证目录、TLS、远程管理与局域网发现。 */
 export function SectionConnectivity({
   values,
   validationErrors,

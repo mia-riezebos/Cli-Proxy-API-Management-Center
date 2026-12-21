@@ -258,8 +258,8 @@ export function ModelRulesWorkspace({
               value={kind}
               onChange={onSwitchKind}
               options={[
-                { value: 'excluded', label: t('model_rules.kind_excluded') },
-                { value: 'alias', label: t('model_rules.kind_alias') },
+                { value: 'excluded', label: t('console.excluded') },
+                { value: 'alias', label: t('console.aliases') },
               ]}
             />
           </div>

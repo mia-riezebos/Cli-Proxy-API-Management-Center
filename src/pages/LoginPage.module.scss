@@ -84,13 +84,11 @@
   font-weight: 600;
   letter-spacing: -0.005em;
   color: var(--text-primary);
-  white-space: nowrap;
 }
 
 .brandName {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 
 .brandLogo {

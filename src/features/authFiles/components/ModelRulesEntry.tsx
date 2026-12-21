@@ -189,7 +189,7 @@ export function ModelRulesEntry({
       <div className={styles.doors}>
         <Door
           icon={<IconEyeOff size={17} />}
-          title={t('model_rules.kind_excluded')}
+          title={t('console.excluded')}
           state={excludedError}
           meta={excludedMeta}
           unsupportedText={t('oauth_excluded.upgrade_required_title')}
@@ -200,7 +200,7 @@ export function ModelRulesEntry({
         />
         <Door
           icon={<IconNetwork size={17} />}
-          title={t('model_rules.kind_alias')}
+          title={t('console.aliases')}
           state={modelAliasError}
           meta={aliasMeta}
           unsupportedText={t('oauth_model_alias.upgrade_required_title')}

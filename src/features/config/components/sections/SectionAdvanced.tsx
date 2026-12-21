@@ -18,7 +18,7 @@ import { StringListEditor } from '../blocks/StringListEditor';
 import { getValidationMessage } from '../blocks/shared';
 import { SectionOAuthBehavior } from './SectionOAuthBehavior';
 
-/** 05 高级与实验：模型目录来源、插件源、供应商敏感词、签名缓存与请求头默认值。 */
+/** 模型目录来源、OAuth、供应商敏感词、签名缓存与请求头默认值。 */
 export function SectionAdvanced({
   values,
   validationErrors,
