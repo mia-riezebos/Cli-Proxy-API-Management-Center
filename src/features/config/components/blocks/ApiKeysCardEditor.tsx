@@ -20,6 +20,7 @@ interface ApiKeysCardEditorProps {
   value: string;
   disabled?: boolean;
   policies: KeyPolicy[];
+  onEditPoll?: () => void;
   onEditPolicy?: (key: string) => void;
   onChange: (nextValue: string, policies: KeyPolicy[]) => void;
 }
@@ -33,6 +34,7 @@ function ScopedApiKeysCardEditor({
   value,
   policies,
   onEditPolicy,
+  onEditPoll,
   disabled,
   onChange,
   apiBase,
@@ -164,7 +166,15 @@ function ScopedApiKeysCardEditor({
   return (
     <div className={styles.apiKeys}>
       <div className={styles.apiKeysHeader}>
-        <span className={styles.apiKeysTitle}>{t('config_management.visual.api_keys.label')}</span>
+        {onEditPoll ? (
+          <Button size="sm" variant="secondary" disabled={disabled} onClick={onEditPoll}>
+            {t('console.poll')}
+          </Button>
+        ) : (
+          <span className={styles.apiKeysTitle}>
+            {t('config_management.visual.api_keys.label')}
+          </span>
+        )}
         <Button size="sm" onClick={openAddModal} disabled={disabled}>
           {t('config_management.visual.api_keys.add')}
         </Button>

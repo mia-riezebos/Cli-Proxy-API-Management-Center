@@ -9,6 +9,7 @@ type Windows<T> = Partial<Record<QuotaWindow, T>>;
 export interface KeyPolicy {
   key: string;
   name?: string;
+  daybreak?: boolean;
   providers?: string[];
   models?: string[];
   quota?: Record<string, Windows<number>>;
@@ -103,3 +104,12 @@ function policyField<T>(section: string, field: string, empty: T) {
 
 export const readNativeHarness = policyField<NativeHarness>('routing', 'native-harness', {});
 export const readKeyPolicies = policyField<KeyPolicy[]>('access', 'key-policies', []);
+
+const DEFAULT_POLL_SECONDS = 300;
+const readInterval = policyField('access', 'quota-poll-interval', DEFAULT_POLL_SECONDS);
+
+/** CPA uses five minutes when no positive interval is configured. */
+export async function readQuotaPollInterval() {
+  const snapshot = await readInterval();
+  return { ...snapshot, value: snapshot.value > 0 ? snapshot.value : DEFAULT_POLL_SECONDS };
+}

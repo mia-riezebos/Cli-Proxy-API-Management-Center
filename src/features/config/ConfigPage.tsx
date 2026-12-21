@@ -12,8 +12,6 @@ import {
   CONFIG_MODE_STORAGE_KEY,
   CONFIG_SECTION_STORAGE_KEY,
   LEGACY_EDITOR_MODE_STORAGE_KEY,
-  configPanelDomId,
-  configTabDomId,
   type ConfigEditorMode,
   type ConfigTabId,
 } from './constants';
@@ -37,7 +35,12 @@ import { useFieldJump } from './hooks/useFieldJump';
 import { useSourceSearch } from './hooks/useSourceSearch';
 import { ConfigHeader } from './components/ConfigHeader';
 import { KeyPolicyDialog } from './components/blocks/KeyPolicyDialog';
-import { ConfigSearch } from './components/ConfigSearch';
+import { Button } from '@/components/ui/Button';
+import { ApiKeysField } from './components/fields/sharedFields';
+import { SectionCard } from './components/SectionCard';
+import { SectionExtensions } from './components/sections/SectionExtensions';
+import { RequestLogDialog } from './components/RequestLogDialog';
+import { QuotaIntervalDialog } from './components/QuotaIntervalDialog';
 import { ConfigTabs } from './components/ConfigTabs';
 import { DiffModal } from './components/DiffModal';
 import { FloatingSaveBar } from './components/FloatingSaveBar';
@@ -63,6 +66,14 @@ export function ConfigPage() {
     const fieldId = new URLSearchParams(location.search).get('field');
     return findConfigFieldById(fieldId);
   }, [location.search]);
+  const params = new URLSearchParams(location.search);
+  const requestedSection =
+    requestedFieldEntry?.sectionId ??
+    (params.has('section') ? readSavedSection(params.get('section')) : null);
+  const requestedMode =
+    params.get('mode') === 'source' ? 'source' : requestedSection ? 'visual' : null;
+  const [requestLogOpen, setRequestLogOpen] = useState(false);
+  const [pollOpen, setPollOpen] = useState(false);
   const pageTransitionLayer = usePageTransitionLayer();
   const isCurrentLayer = pageTransitionLayer ? pageTransitionLayer.isCurrentLayer : true;
   const showNotification = useNotificationStore((state) => state.showNotification);
@@ -84,15 +95,13 @@ export function ConfigPage() {
     setVisualValues,
   } = useVisualConfig();
 
-  const [mode, setMode] = useState<ConfigEditorMode>(() =>
-    requestedFieldEntry ? 'visual' : readSavedMode(localStorage.getItem(CONFIG_MODE_STORAGE_KEY))
+  const [mode, setMode] = useState<ConfigEditorMode>(
+    () => requestedMode ?? readSavedMode(localStorage.getItem(CONFIG_MODE_STORAGE_KEY))
   );
   const [activeSection, setActiveSection] = useState<ConfigTabId>(
-    () =>
-      requestedFieldEntry?.sectionId ??
-      readSavedSection(localStorage.getItem(CONFIG_SECTION_STORAGE_KEY))
+    () => requestedSection ?? readSavedSection(localStorage.getItem(CONFIG_SECTION_STORAGE_KEY))
   );
-  const handledRequestedFieldRef = useRef<string | null>(null);
+  const handledLocation = useRef<string | null>(null);
   // 首载入场：挂载后一个预算周期内为 true；此后切 tab 新挂载的卡片不再播入场。
   const [animateCards, setAnimateCards] = useState(true);
   const [policyKey, setPolicyKey] = useState<string | null>(null);
@@ -134,7 +143,8 @@ export function ConfigPage() {
 
   useUnsavedChangesGuard({
     enabled: isCurrentLayer,
-    shouldBlock: doc.isDirty,
+    shouldBlock: ({ currentLocation, nextLocation }) =>
+      doc.isDirty && currentLocation.pathname !== nextLocation.pathname,
     dialog: unsavedChangesDialog,
   });
 
@@ -209,33 +219,35 @@ export function ConfigPage() {
   });
 
   useEffect(() => {
-    if (!requestedFieldEntry || handledRequestedFieldRef.current === requestedFieldEntry.fieldId) {
-      return;
-    }
-
-    handledRequestedFieldRef.current = requestedFieldEntry.fieldId;
-    localStorage.setItem(CONFIG_MODE_STORAGE_KEY, 'visual');
-    jumpToField(requestedFieldEntry);
-
-    const nextSearchParams = new URLSearchParams(location.search);
-    nextSearchParams.delete('field');
-    const nextSearch = nextSearchParams.toString();
-    void navigate(
-      {
-        pathname: location.pathname,
-        search: nextSearch ? `?${nextSearch}` : '',
-        hash: location.hash,
-      },
-      { replace: true }
-    );
+    if (!isCurrentLayer || doc.loading || handledLocation.current === location.key) return;
+    handledLocation.current = location.key;
+    if (!requestedMode) return;
+    if (requestedMode !== mode) handleModeChange(requestedMode);
+    if (requestedMode !== 'visual' || doc.sourceDirty || visualParseError) return;
+    if (requestedSection) handleSectionChange(requestedSection);
+    if (requestedFieldEntry) jumpToField(requestedFieldEntry);
+    else revealRef.current?.scrollIntoView({ block: 'start' });
+    const editor = new URLSearchParams(location.search).get('edit');
+    setPollOpen(editor === 'poll');
+    setRequestLogOpen(editor === 'request-log');
   }, [
+    doc.loading,
+    doc.sourceDirty,
+    handleModeChange,
+    handleSectionChange,
+    isCurrentLayer,
     jumpToField,
-    location.hash,
-    location.pathname,
+    location.key,
     location.search,
-    navigate,
+    mode,
     requestedFieldEntry,
+    requestedMode,
+    requestedSection,
+    revealRef,
+    visualParseError,
   ]);
+
+  const openSection = (section: ConfigTabId) => navigate('/config?section=' + section);
 
   const errorCounts = useMemo(
     () => countSectionErrors(visualValidationErrors, visualHasPayloadValidationErrors),
@@ -285,6 +297,14 @@ export function ConfigPage() {
 
   const renderActiveSection = () => {
     switch (activeSection) {
+      case 'keys':
+        return (
+          <SectionCard>
+            <ApiKeysField {...sectionProps} onEditPoll={() => setPollOpen(true)} />
+          </SectionCard>
+        );
+      case 'extensions':
+        return <SectionExtensions {...sectionProps} />;
       case 'common':
         return <SectionCommon {...sectionProps} />;
       case 'connectivity':
@@ -292,7 +312,21 @@ export function ConfigPage() {
       case 'network':
         return <SectionNetwork {...sectionProps} />;
       case 'logging':
-        return <SectionLogging {...sectionProps} />;
+        return (
+          <>
+            <SectionLogging {...sectionProps} />
+            <div>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={sectionProps.disabled}
+                onClick={() => setRequestLogOpen(true)}
+              >
+                {t('basic_settings.request_log_title')}
+              </Button>
+            </div>
+          </>
+        );
       case 'streaming':
         return <SectionStreaming {...sectionProps} />;
       case 'advanced':
@@ -305,7 +339,22 @@ export function ConfigPage() {
   return (
     <div className={styles.page} ref={revealRef}>
       <ConfigHeader
-        meta={headerMeta}
+        title={mode === 'source' ? 'YAML' : t('console.' + activeSection)}
+        meta={headerMeta.filter(({ key }) => key !== 'synced' && key !== 'fields')}
+        extraActions={
+          <>
+            <ModeSwitch
+              mode={mode}
+              disabled={doc.saving || doc.loading || doc.diffModalOpen || doc.recoveryRequired}
+              onChange={(next) => {
+                if (next === 'visual' && doc.sourceDirty) return handleModeChange(next);
+                void navigate(
+                  '/config?section=' + activeSection + (next === 'source' ? '&mode=source' : '')
+                );
+              }}
+            />
+          </>
+        }
         reloadDisabled={doc.loading || doc.saving}
         reloading={doc.loading}
         onReload={doc.handleReload}
@@ -322,38 +371,24 @@ export function ConfigPage() {
         </div>
       )}
 
-      <div className={styles.toolbar} data-reveal>
-        {mode === 'visual' ? (
-          <ConfigSearch disabled={disableControls || doc.loading} onJump={jumpToField} />
-        ) : (
-          <SourceSearchBar search={sourceSearch} disabled={disableControls || doc.loading} />
-        )}
-        <ModeSwitch
-          mode={mode}
-          disabled={doc.saving || doc.loading || doc.diffModalOpen || doc.recoveryRequired}
-          onChange={handleModeChange}
-        />
-      </div>
+      {mode === 'source' && (
+        <SourceSearchBar search={sourceSearch} disabled={disableControls || doc.loading} />
+      )}
 
       {mode === 'visual' ? (
         <>
-          <div className={styles.tabsRow} data-reveal>
-            <ConfigTabs
-              active={activeSection}
-              errorCounts={errorCounts}
-              dirtyTabs={dirtyTabs}
-              disabled={doc.saving || doc.loading}
-              onChange={handleSectionChange}
-            />
-          </div>
-          <div
-            className={styles.panel}
-            role="tabpanel"
-            id={configPanelDomId(activeSection)}
-            aria-labelledby={configTabDomId(activeSection)}
-          >
-            {renderActiveSection()}
-          </div>
+          {(dirtyTabs.size > 0 || totalErrors > 0) && (
+            <div className={styles.tabsRow} data-reveal>
+              <ConfigTabs
+                active={activeSection}
+                errorCounts={errorCounts}
+                dirtyTabs={dirtyTabs}
+                disabled={doc.saving || doc.loading}
+                onChange={openSection}
+              />
+            </div>
+          )}
+          <div className={styles.panel}>{renderActiveSection()}</div>
         </>
       ) : (
         <SourcePanel
@@ -382,6 +417,18 @@ export function ConfigPage() {
         onDiscard={doc.handleDiscard}
       />
 
+      {requestLogOpen && (
+        <RequestLogDialog
+          onClose={() => setRequestLogOpen(false)}
+          onSaved={doc.isDirty ? undefined : doc.loadConfig}
+        />
+      )}
+      {pollOpen && !disableControls && (
+        <QuotaIntervalDialog
+          onClose={() => setPollOpen(false)}
+          onSaved={doc.isDirty ? undefined : doc.loadConfig}
+        />
+      )}
       {policyKey && !disableControls && (
         <KeyPolicyDialog
           clientKey={policyKey}

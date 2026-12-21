@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import type { VisualConfigValues } from '@/types/visualConfig';
-import { CONFIG_TAB_ICONS, SECTION_INDEX_LABELS } from '../../constants';
 import type { ConfigSectionProps } from '../../types';
 import { SectionCard } from '../SectionCard';
 import {
@@ -13,8 +12,6 @@ import {
 import { ProxyUrlField } from '../fields/sharedFields';
 import { getValidationMessage } from '../blocks/shared';
 import { StringListEditor } from '../blocks/StringListEditor';
-
-const Icon = CONFIG_TAB_ICONS.network;
 
 type RoutingStrategy = VisualConfigValues['routingStrategy'];
 type DisableImageGeneration = VisualConfigValues['disableImageGeneration'];
@@ -87,12 +84,7 @@ export function SectionNetwork({
   ];
 
   return (
-    <SectionCard
-      indexLabel={SECTION_INDEX_LABELS.network}
-      icon={<Icon size={16} />}
-      title={t('config_management.visual.sections.network.title')}
-      animateIn={animateIn}
-    >
+    <SectionCard animateIn={animateIn}>
       <SettingList>
         <ProxyUrlField values={values} disabled={disabled} onChange={onChange} wide />
         <TextSetting

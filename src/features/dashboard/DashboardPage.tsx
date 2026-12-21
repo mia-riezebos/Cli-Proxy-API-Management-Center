@@ -182,32 +182,32 @@ export function DashboardPage() {
     {
       to: '/ai-providers',
       icon: <IconBot size={20} />,
-      title: t('nav.ai_providers'),
+      title: t('console.providers'),
     },
     {
       to: '/auth-files',
       icon: <IconFileText size={20} />,
-      title: t('nav.auth_files'),
+      title: t('console.accounts'),
     },
     {
-      to: '/config',
+      to: '/config?section=keys',
       icon: <IconSidebarConfig size={20} />,
-      title: t('nav.config_management'),
+      title: t('console.keys'),
     },
     {
       to: '/quota',
       icon: <IconSidebarQuota size={20} />,
-      title: t('nav.quota_management'),
+      title: t('console.quota'),
     },
     {
       to: '/logs',
       icon: <IconSidebarLogs size={20} />,
-      title: t('nav.logs'),
+      title: t('console.logs'),
     },
     {
       to: '/system',
       icon: <IconSidebarSystem size={20} />,
-      title: t('nav.system_info'),
+      title: t('console.about'),
     },
   ];
 

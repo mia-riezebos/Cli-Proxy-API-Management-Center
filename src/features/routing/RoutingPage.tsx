@@ -104,7 +104,9 @@ export function RoutingPage() {
     const known = catalogRef.current;
     // Each board load retries failed lookups (null), but keeps successful empty lists.
     const channels = neededChannels(next).filter((channel) => known.channels[channel] == null);
-    const credentials = neededCredentialModels(next).filter((name) => known.credentials[name] == null);
+    const credentials = neededCredentialModels(next).filter(
+      (name) => known.credentials[name] == null
+    );
     const total = channels.length + credentials.length;
     if (total === 0) {
       setModelProgress(null);
@@ -361,7 +363,7 @@ export function RoutingPage() {
     }
     return (
       <div className={styles.layout} ref={layoutRef}>
-        <section className={styles.board} aria-label={t('routing.title')}>
+        <section className={styles.board} aria-label={t('console.board')}>
           <TierLadder
             members={members}
             draft={draft}
@@ -387,7 +389,7 @@ export function RoutingPage() {
     <div className={styles.page} ref={revealRef}>
       <header className={styles.header}>
         <h1 className={styles.title} data-reveal>
-          {t('routing.title')}
+          {t('console.board')}
         </h1>
         <Button
           variant="secondary"

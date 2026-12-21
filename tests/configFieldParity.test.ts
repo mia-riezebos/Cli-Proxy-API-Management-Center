@@ -11,6 +11,7 @@ import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
+import { SectionExtensions } from '@/features/config/components/sections/SectionExtensions';
 import { SectionAdvanced } from '@/features/config/components/sections/SectionAdvanced';
 import { SectionConnectivity } from '@/features/config/components/sections/SectionConnectivity';
 import { SectionLogging } from '@/features/config/components/sections/SectionLogging';
@@ -89,6 +90,7 @@ describe('search hints are explanations the page still renders', () => {
   const escapeText = (value: string) =>
     renderToStaticMarkup(createElement('span', null, value)).slice(6, -7);
   const sections: Record<string, ComponentType<Record<string, unknown>>> = {
+    extensions: SectionExtensions,
     connectivity: SectionConnectivity,
     network: SectionNetwork,
     logging: SectionLogging,

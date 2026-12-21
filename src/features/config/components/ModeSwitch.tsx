@@ -33,7 +33,7 @@ export function ModeSwitch({ mode, disabled = false, onChange }: ModeSwitchProps
         disabled={disabled}
         onClick={() => onChange('source')}
       >
-        {t('config_management.mode.source')}
+        YAML
       </button>
     </div>
   );

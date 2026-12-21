@@ -51,7 +51,7 @@ export function VaultHeader(props: VaultHeaderProps) {
     <header className={styles.header} ref={revealRef}>
       <div className={styles.copy}>
         <h1 className={styles.title} data-reveal>
-          {t('auth_files.title')}
+          {t('console.accounts')}
         </h1>
         <p className={styles.meta} data-reveal>
           <span className={styles.metaTotal}>

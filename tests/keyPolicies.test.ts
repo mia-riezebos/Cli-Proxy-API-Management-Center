@@ -5,7 +5,7 @@ import {
   loadPolicyModels,
   policyDraft,
 } from '../src/features/config/keyPolicies';
-import { quotaForKey, readKeyPolicies } from '../src/services/api/policies';
+import { quotaForKey, readKeyPolicies, readQuotaPollInterval } from '../src/services/api/policies';
 import { buildConfigPatch } from '../src/services/api/configPatch';
 import { apiClient } from '../src/services/api/client';
 import { runVisualConfig } from './helpers/visualConfig';
@@ -156,6 +156,42 @@ test('the first policy is created from an absent field using an unwrapped, condi
     expect(put).toHaveBeenCalledWith('/config/access/key-policies', [policy], {
       headers: { 'If-Match': '"abc"' },
     });
+  } finally {
+    read.mockRestore();
+    put.mockRestore();
+  }
+});
+
+test('Daybreak distinguishes unrestricted keys from policies and survives editing and rotation', () => {
+  expect(policyDraft([], key).daybreak).toBe(true);
+  const draft = policyDraft([policy], key);
+  expect(draft.daybreak).toBe(false);
+  const allowed = applyPolicy({ ...draft, daybreak: true }, [policy, other]);
+  expect(allowed).toEqual([{ ...policy, daybreak: true }, other]);
+  expect(policyDraft(changeClientKey(allowed, key, 'new'), 'new').daybreak).toBe(true);
+  expect(applyPolicy(draft, allowed)[0].daybreak).toBe(false);
+  const denied = applyPolicy({ ...policyDraft([], key), daybreak: false }, []);
+  expect(denied).toEqual([{ key, daybreak: false }]);
+  expect(policyDraft(denied, key).daybreak).toBe(false);
+});
+
+test('quota polling defaults to 300 seconds and saves a bare number with the current ETag', async () => {
+  const read = spyOn(apiClient, 'getRaw')
+    .mockRejectedValueOnce({ status: 404, apiCode: 'not_found' })
+    .mockResolvedValueOnce({ data: { access: {} }, headers: { etag: '"a"' } })
+    .mockResolvedValueOnce({ data: 90, headers: { etag: '"b"' } })
+    .mockResolvedValueOnce({ data: 0, headers: {} });
+  const put = spyOn(apiClient, 'put').mockResolvedValue({ status: 'ok' });
+  try {
+    const field = await readQuotaPollInterval();
+    expect(field.value).toBe(300);
+    expect(read).toHaveBeenCalledWith('/config/access/quota-poll-interval');
+    await field.save(90);
+    expect(put).toHaveBeenCalledWith('/config/access/quota-poll-interval', 90, {
+      headers: { 'If-Match': '"a"' },
+    });
+    expect((await readQuotaPollInterval()).value).toBe(90);
+    expect((await readQuotaPollInterval()).value).toBe(300);
   } finally {
     read.mockRestore();
     put.mockRestore();

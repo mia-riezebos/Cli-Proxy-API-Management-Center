@@ -101,7 +101,8 @@ export function ApiKeysField({
   disabled,
   onChange,
   onEditPolicy,
-}: SharedFieldProps & { onEditPolicy?: (key: string) => void }) {
+  onEditPoll,
+}: SharedFieldProps & { onEditPolicy?: (key: string) => void; onEditPoll?: () => void }) {
   return (
     <SettingList>
       <SettingCell fieldId="apiKeys">
@@ -110,6 +111,7 @@ export function ApiKeysField({
           disabled={disabled}
           policies={values.keyPolicies}
           onEditPolicy={onEditPolicy}
+          onEditPoll={onEditPoll}
           onChange={(apiKeysText, keyPolicies) => onChange({ apiKeysText, keyPolicies })}
         />
       </SettingCell>

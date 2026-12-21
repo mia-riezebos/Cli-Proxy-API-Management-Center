@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
+import { RequestLogDialog } from '@/features/config/components/RequestLogDialog';
 import { InfoTip, Tooltip } from '@/components/ui/Tooltip';
 import {
   IconCheck,
@@ -28,7 +27,7 @@ import {
   useModelsStore,
   useThemeStore,
 } from '@/stores';
-import { apiClient, configApi, modelsApi, versionApi } from '@/services/api';
+import { apiClient, modelsApi, versionApi } from '@/services/api';
 import { useApiKeyForModels } from '@/hooks/useApiKeysForModels';
 import { useRevealGroup } from '@/hooks/motion';
 import { formatDateTimeValue } from '@/utils/format';
@@ -146,7 +145,6 @@ export function SystemPage() {
   const logout = useAuthStore((state) => state.logout);
   const config = useConfigStore((state) => state.config);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
-  const updateConfigValue = useConfigStore((state) => state.updateConfigValue);
 
   const models = useModelsStore((state) => state.models);
   const modelsStoreLoading = useModelsStore((state) => state.loading);
@@ -160,9 +158,6 @@ export function SystemPage() {
   const [syncingModelCatalog, setSyncingModelCatalog] = useState(false);
   const modelsLoading = modelsStoreLoading || modelsRequestLoading;
   const [requestLogModalOpen, setRequestLogModalOpen] = useState(false);
-  const [requestLogDraft, setRequestLogDraft] = useState(false);
-  const [requestLogTouched, setRequestLogTouched] = useState(false);
-  const [requestLogSaving, setRequestLogSaving] = useState(false);
   const [checkingVersion, setCheckingVersion] = useState(false);
 
   const versionTapCount = useRef(0);
@@ -184,10 +179,6 @@ export function SystemPage() {
     () => classifyModels(filteredModels, { otherLabel }),
     [filteredModels, otherLabel]
   );
-  const requestLogEnabled = config?.requestLog ?? false;
-  const requestLogDirty = requestLogDraft !== requestLogEnabled;
-  const canEditRequestLog = connectionStatus === 'connected' && Boolean(config);
-
   const appVersion = __APP_VERSION__ || t('system_info.version_unknown');
   const apiVersion = serverVersion || t('system_info.version_unknown');
   const buildTime =
@@ -290,12 +281,6 @@ export function SystemPage() {
     });
   };
 
-  const openRequestLogModal = useCallback(() => {
-    setRequestLogTouched(false);
-    setRequestLogDraft(requestLogEnabled);
-    setRequestLogModalOpen(true);
-  }, [requestLogEnabled]);
-
   const handleInfoVersionTap = useCallback(() => {
     versionTapCount.current += 1;
     if (versionTapTimer.current) {
@@ -305,7 +290,7 @@ export function SystemPage() {
     if (versionTapCount.current >= 7) {
       versionTapCount.current = 0;
       versionTapTimer.current = null;
-      openRequestLogModal();
+      setRequestLogModalOpen(true);
       return;
     }
 
@@ -313,41 +298,7 @@ export function SystemPage() {
       versionTapCount.current = 0;
       versionTapTimer.current = null;
     }, 1500);
-  }, [openRequestLogModal]);
-
-  const handleRequestLogClose = useCallback(() => {
-    setRequestLogModalOpen(false);
-    setRequestLogTouched(false);
   }, []);
-
-  const handleRequestLogSave = async () => {
-    if (!canEditRequestLog) return;
-    if (!requestLogDirty) {
-      setRequestLogModalOpen(false);
-      return;
-    }
-
-    const revision = apiClient.getConnectionRevision();
-    setRequestLogSaving(true);
-
-    try {
-      await configApi.updateRequestLog(requestLogDraft);
-      if (revision !== apiClient.getConnectionRevision()) return;
-      updateConfigValue('request-log', requestLogDraft);
-      showNotification(t('notification.request_log_updated'), 'success');
-      setRequestLogModalOpen(false);
-    } catch (error: unknown) {
-      if (revision !== apiClient.getConnectionRevision()) return;
-      const message =
-        error instanceof Error ? error.message : typeof error === 'string' ? error : '';
-      showNotification(
-        `${t('notification.update_failed')}${message ? `: ${message}` : ''}`,
-        'error'
-      );
-    } finally {
-      setRequestLogSaving(false);
-    }
-  };
 
   const handleVersionCheck = useCallback(async () => {
     setCheckingVersion(true);
@@ -389,12 +340,6 @@ export function SystemPage() {
   }, [fetchConfig]);
 
   useEffect(() => {
-    if (requestLogModalOpen && !requestLogTouched) {
-      setRequestLogDraft(requestLogEnabled);
-    }
-  }, [requestLogModalOpen, requestLogTouched, requestLogEnabled]);
-
-  useEffect(() => {
     return () => {
       if (versionTapTimer.current) {
         clearTimeout(versionTapTimer.current);
@@ -417,7 +362,7 @@ export function SystemPage() {
     <div className={styles.page} ref={pageRef}>
       <header className={styles.header} data-reveal>
         <div className={styles.identity}>
-          <h1>{t('system_info.title')}</h1>
+          <h1>{t('console.about')}</h1>
           <div className={styles.connection} data-status={connectionStatus}>
             <span role="status">{connectionLabel}</span>
             {apiBase && (
@@ -599,39 +544,7 @@ export function SystemPage() {
         </aside>
       </div>
 
-      <Modal
-        open={requestLogModalOpen}
-        onClose={handleRequestLogClose}
-        title={t('basic_settings.request_log_title')}
-        footer={
-          <>
-            <Button variant="secondary" onClick={handleRequestLogClose} disabled={requestLogSaving}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              onClick={handleRequestLogSave}
-              loading={requestLogSaving}
-              disabled={!canEditRequestLog || !requestLogDirty}
-            >
-              {t('common.save')}
-            </Button>
-          </>
-        }
-      >
-        <div className="request-log-modal">
-          <div className="status-badge warning">{t('basic_settings.request_log_warning')}</div>
-          <ToggleSwitch
-            label={t('basic_settings.request_log_enable')}
-            labelPosition="left"
-            checked={requestLogDraft}
-            disabled={!canEditRequestLog || requestLogSaving}
-            onChange={(value) => {
-              setRequestLogDraft(value);
-              setRequestLogTouched(true);
-            }}
-          />
-        </div>
-      </Modal>
+      {requestLogModalOpen && <RequestLogDialog onClose={() => setRequestLogModalOpen(false)} />}
     </div>
   );
 }

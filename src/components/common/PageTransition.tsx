@@ -449,7 +449,12 @@ export const PageTransition = memo(function PageTransition({
                     : PAGE_TRANSITION_LAYER_CONTEXT_VALUES[layer.status]
                 }
               >
-                {render(layer.location)}
+                {/* Keep in-page links live without remounting editors or their drafts. */}
+                {render(
+                  layer.status === 'current' && layer.location.pathname === location.pathname
+                    ? location
+                    : layer.location
+                )}
               </PageTransitionLayerContext.Provider>
             </div>
           );

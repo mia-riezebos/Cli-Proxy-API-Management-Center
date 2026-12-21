@@ -17,7 +17,7 @@ export function OAuthHeader({ providerCount, waitingCount, addedCount }: OAuthHe
   return (
     <header className={styles.header}>
       <h1 className={styles.title} data-reveal>
-        {t('nav.oauth', { defaultValue: 'OAuth' })}
+        {t('console.oauth', { defaultValue: 'OAuth' })}
       </h1>
       <p className={styles.meta} data-reveal>
         <span>{t('auth_login.meta_providers', { count: providerCount })}</span>

@@ -6,6 +6,7 @@ import styles from './ConfigHeader.module.scss';
 
 export type ConfigHeaderProps = {
   /** ▍mono meta 行的段落序列（uiState.buildHeaderMeta 的产物）。 */
+  title: string;
   meta: HeaderMetaSegment[];
   reloadDisabled: boolean;
   reloading: boolean;
@@ -19,6 +20,7 @@ export type ConfigHeaderProps = {
  * 保存动作不在头部常驻 —— 由 FloatingSaveBar 在 dirty 时承载。
  */
 export function ConfigHeader({
+  title,
   meta,
   reloadDisabled,
   reloading,
@@ -37,24 +39,26 @@ export function ConfigHeader({
     <header className={styles.header}>
       <div className={styles.copy}>
         <h1 className={styles.title} data-reveal>
-          {t('config_management.title')}
+          {title}
         </h1>
-        <p className={styles.meta} data-reveal>
-          {meta.map((segment, index) => (
-            <Fragment key={segment.key}>
-              {index > 0 ? (
-                <span className={styles.metaDot} aria-hidden="true">
-                  ·
+        {meta.length > 0 && (
+          <p className={styles.meta} data-reveal>
+            {meta.map((segment, index) => (
+              <Fragment key={segment.key}>
+                {index > 0 ? (
+                  <span className={styles.metaDot} aria-hidden="true">
+                    ·
+                  </span>
+                ) : null}
+                <span className={toneClass[segment.tone]}>
+                  {segment.count !== undefined
+                    ? t(segment.labelKey, { count: segment.count })
+                    : t(segment.labelKey)}
                 </span>
-              ) : null}
-              <span className={toneClass[segment.tone]}>
-                {segment.count !== undefined
-                  ? t(segment.labelKey, { count: segment.count })
-                  : t(segment.labelKey)}
-              </span>
-            </Fragment>
-          ))}
-        </p>
+              </Fragment>
+            ))}
+          </p>
+        )}
       </div>
       <div className={styles.actions} data-reveal>
         {extraActions}

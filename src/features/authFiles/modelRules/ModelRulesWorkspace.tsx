@@ -233,7 +233,7 @@ export function ModelRulesWorkspace({
       <header className={styles.header} ref={revealRef}>
         <button type="button" className={styles.back} onClick={onBack} data-reveal>
           <IconChevronLeft size={15} aria-hidden="true" />
-          {t('nav.auth_files')}
+          {t('console.accounts')}
         </button>
         <div className={styles.headRow} data-reveal>
           <div className={styles.copy}>

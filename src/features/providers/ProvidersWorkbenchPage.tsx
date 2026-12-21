@@ -215,8 +215,8 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
   const headerTitle = isQuickStart
     ? quickStartResource
       ? APIKEY_FUN_DISPLAY_NAME
-      : t('nav.quick_start')
-    : t('providersPage.header.title');
+      : t('console.quick')
+    : t('console.providers');
   const openConnectionForm = useCallback(
     (brand: ProviderBrand, fromPicker: boolean) => {
       const group = groups.find((item) => item.id === brand);

@@ -11,7 +11,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type SyntheticEvent,
 } from 'react';
-import { NavLink, useLocation, type Location } from 'react-router-dom';
+import { Link, useLocation, type Location } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { PageTransition } from '@/components/common/PageTransition';
@@ -24,7 +24,9 @@ import { MainRoutes } from '@/router/MainRoutes';
 import { authFilesApi, pluginsApi } from '@/services/api';
 import {
   IconSidebarAuthFiles,
-  IconSidebarConfig,
+  IconModelCluster,
+  IconFilterAll,
+  IconSettings,
   IconSidebarDashboard,
   IconSidebarLogs,
   IconSidebarOauth,
@@ -36,6 +38,11 @@ import {
   IconSidebarSystem,
   IconChevronDown,
 } from '@/components/ui/icons';
+import { destinations } from './destinations';
+import { CONFIG_TAB_ICONS, CONFIG_SECTION_STORAGE_KEY } from '@/features/config/constants';
+import { readSavedSection } from '@/features/config/uiState';
+import { findConfigFieldById } from '@/features/config/searchIndex';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
 import {
   useAuthStore,
@@ -61,17 +68,18 @@ import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sideba
 import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
-  dashboard: <IconSidebarDashboard size={18} />,
-  quickStart: <IconSidebarQuickStart size={18} />,
-  aiProviders: <IconSidebarProviders size={18} />,
-  authFiles: <IconSidebarAuthFiles size={18} />,
-  oauth: <IconSidebarOauth size={18} />,
-  quota: <IconSidebarQuota size={18} />,
-  routing: <IconSidebarRouting size={18} />,
-  plugins: <IconSidebarPlugins size={18} />,
-  config: <IconSidebarConfig size={18} />,
-  logs: <IconSidebarLogs size={18} />,
-  system: <IconSidebarSystem size={18} />,
+  '/': <IconSidebarDashboard size={18} />,
+  '/quick-start': <IconSidebarQuickStart size={18} />,
+  '/ai-providers': <IconSidebarProviders size={18} />,
+  '/auth-files': <IconSidebarAuthFiles size={18} />,
+  '/auth-files/oauth-model-alias': <IconModelCluster size={18} />,
+  '/auth-files/oauth-excluded': <IconFilterAll size={18} />,
+  '/oauth': <IconSidebarOauth size={18} />,
+  '/quota': <IconSidebarQuota size={18} />,
+  '/routing': <IconSidebarRouting size={18} />,
+  '/plugins': <IconSidebarPlugins size={18} />,
+  '/logs': <IconSidebarLogs size={18} />,
+  '/system': <IconSidebarSystem size={18} />,
 };
 
 interface SidebarNavLinkItem {
@@ -334,6 +342,7 @@ export function MainLayout() {
   const language = useLanguageStore((state) => state.language);
   const setLanguage = useLanguageStore((state) => state.setLanguage);
 
+  const mobile = useMediaQuery('(max-width: 768px)');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [authFilesCount, setAuthFilesCount] = useState<number | null>(null);
@@ -611,110 +620,35 @@ export function MainLayout() {
     : [];
 
   const isApiKeyFunConfigured = hasApiKeyFunConfig(config);
-  const quickStartNavItem: SidebarNavLinkItem = {
-    path: '/quick-start',
-    label: isApiKeyFunConfigured ? APIKEY_FUN_DISPLAY_NAME : undefined,
-    labelKey: isApiKeyFunConfigured ? undefined : 'nav.quick_start',
-    metaKey: 'nav_meta.quick_start',
-    icon: sidebarIcons.quickStart,
-  };
-
+  const groups = destinations(supportsPlugin);
   const navGroups: SidebarNavGroup[] = [
-    {
-      id: 'operate',
-      labelKey: 'nav_groups.operate',
-      items: [
-        {
-          path: '/',
-          labelKey: 'nav.dashboard',
-          metaKey: 'nav_meta.dashboard',
-          icon: sidebarIcons.dashboard,
-        },
-        ...(!isApiKeyFunConfigured ? [quickStartNavItem] : []),
-      ],
-    },
-    {
-      id: 'gateway',
-      labelKey: 'nav_groups.gateway',
-      items: [
-        {
-          path: '/ai-providers',
-          labelKey: 'nav.ai_providers',
-          metaKey: 'nav_meta.ai_providers',
-          icon: sidebarIcons.aiProviders,
-        },
-        {
-          path: '/auth-files',
-          labelKey: 'nav.auth_files',
-          metaKey: 'nav_meta.auth_files',
-          badge: authFilesCount ?? undefined,
-          badgeLabel:
-            typeof authFilesCount === 'number'
-              ? t('sidebar.auth_files_count', { count: authFilesCount })
+    ...groups.map(({ id, items }) => ({
+      id,
+      labelKey: 'console.' + id,
+      items: items.map((item): SidebarNavLinkItem => {
+        const Icon = item.section && CONFIG_TAB_ICONS[item.section];
+        const count = item.path === '/auth-files' ? authFilesCount : null;
+        return {
+          path: item.path,
+          labelKey: item.labelKey,
+          label:
+            item.path === '/quick-start' && isApiKeyFunConfigured
+              ? APIKEY_FUN_DISPLAY_NAME
               : undefined,
-          icon: sidebarIcons.authFiles,
-        },
-        {
-          path: '/oauth',
-          labelKey: 'nav.oauth',
-          metaKey: 'nav_meta.oauth',
-          icon: sidebarIcons.oauth,
-        },
-        {
-          path: '/routing',
-          labelKey: 'nav.routing',
-          metaKey: 'nav_meta.routing',
-          icon: sidebarIcons.routing,
-        },
-        ...(isApiKeyFunConfigured ? [quickStartNavItem] : []),
-      ],
-    },
-    {
-      id: 'observe',
-      labelKey: 'nav_groups.observe',
-      items: [
-        {
-          path: '/quota',
-          labelKey: 'nav.quota_management',
-          metaKey: 'nav_meta.quota_management',
-          icon: sidebarIcons.quota,
-        },
-        {
-          path: '/logs',
-          labelKey: 'nav.logs',
-          metaKey: 'nav_meta.logs',
-          icon: sidebarIcons.logs,
-        },
-      ],
-    },
-    {
-      id: 'control',
-      labelKey: 'nav_groups.control',
-      items: [
-        {
-          path: '/config',
-          labelKey: 'nav.config_management',
-          metaKey: 'nav_meta.config_management',
-          icon: sidebarIcons.config,
-        },
-        ...(supportsPlugin
-          ? [
-              {
-                path: '/plugins',
-                labelKey: 'nav.plugins',
-                metaKey: 'nav_meta.plugins',
-                icon: sidebarIcons.plugins,
-              },
-            ]
-          : []),
-        {
-          path: '/system',
-          labelKey: 'nav.system_info',
-          metaKey: 'nav_meta.system_info',
-          icon: sidebarIcons.system,
-        },
-      ],
-    },
+          metaKey: 'legacy' in item && item.legacy ? 'nav_meta.' + item.legacy : undefined,
+          badge: count ?? undefined,
+          badgeLabel: count === null ? undefined : t('sidebar.auth_files_count', { count }),
+          icon:
+            item.section === 'connectivity' ? (
+              <IconSettings size={18} />
+            ) : Icon ? (
+              <Icon size={18} />
+            ) : (
+              sidebarIcons[item.path]
+            ),
+        };
+      }),
+    })),
     ...(pluginPageNavItems.length > 0
       ? [
           {
@@ -726,7 +660,18 @@ export function MainLayout() {
       : []),
   ];
   const navItems = navGroups.flatMap((group) => flattenNavItems(group.items));
-  const navOrder = navItems.map((item) => item.path);
+  const params = new URLSearchParams(location.search);
+  const currentPath =
+    location.pathname === '/config'
+      ? '/config?section=' +
+        (findConfigFieldById(params.get('field'))?.sectionId ??
+          readSavedSection(
+            params.get('section') ?? localStorage.getItem(CONFIG_SECTION_STORAGE_KEY)
+          ))
+      : location.pathname === '/dashboard'
+        ? '/'
+        : location.pathname;
+  const navOrder = navItems.map((item) => item.path.split('?')[0]);
   const navOrderRef = useRef(navOrder);
   useLayoutEffect(() => {
     navOrderRef.current = navOrder;
@@ -859,6 +804,10 @@ export function MainLayout() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && sidebarOpen) {
+        setSidebarOpen(false);
+        headerRef.current?.querySelector<HTMLButtonElement>('.mobile-menu-btn')?.focus();
+      }
       if (isSidebarToggleShortcut(event)) {
         event.preventDefault();
         hideRailTooltip();
@@ -868,7 +817,7 @@ export function MainLayout() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hideRailTooltip]);
+  }, [hideRailTooltip, sidebarOpen]);
 
   const renderNavBadge = (badge?: number, badgeLabel?: string) =>
     typeof badge === 'number' ? (
@@ -888,10 +837,11 @@ export function MainLayout() {
     const accessibleLabel = item.badgeLabel ? `${itemLabel}, ${item.badgeLabel}` : itemLabel;
 
     return (
-      <NavLink
+      <Link
         key={item.path}
         to={item.path}
-        className={({ isActive }) => `${className} ${isActive ? 'active' : ''}`}
+        className={`${className} ${currentPath === item.path ? 'active' : ''}`}
+        aria-current={currentPath === item.path ? 'page' : undefined}
         onClick={() => {
           focusedRailItemRef.current = null;
           setSidebarOpen(false);
@@ -931,7 +881,7 @@ export function MainLayout() {
         ) : (
           renderNavBadge(item.badge)
         )}
-      </NavLink>
+      </Link>
     );
   };
 
@@ -1038,6 +988,7 @@ export function MainLayout() {
             variant="ghost"
             size="sm"
             onClick={() => setSidebarOpen((prev) => !prev)}
+            aria-expanded={sidebarOpen}
             title={mobileSidebarToggleLabel}
             aria-label={mobileSidebarToggleLabel}
           >
@@ -1178,6 +1129,7 @@ export function MainLayout() {
         />
 
         <aside
+          inert={mobile && !sidebarOpen}
           className={`sidebar ${sidebarOpen ? 'open' : ''} ${sidebarCollapsed ? 'collapsed' : ''}`}
         >
           <div className="sidebar-header">
@@ -1191,7 +1143,7 @@ export function MainLayout() {
             </div>
           </div>
 
-          <div className="nav-section">
+          <nav className="nav-section">
             {navGroups.map((group, idx) => (
               <div className="nav-group" key={group.id}>
                 {showSidebarLabels ? (
@@ -1202,7 +1154,7 @@ export function MainLayout() {
                 {group.items.map((item) => renderNavItem(item))}
               </div>
             ))}
-          </div>
+          </nav>
         </aside>
 
         {railTooltip && (
@@ -1224,6 +1176,7 @@ export function MainLayout() {
           className={`content${isLogsPage ? ' content-logs' : ''}${
             isPluginResourcePage ? ' content-plugin-resource' : ''
           }`}
+          inert={mobile && sidebarOpen}
           ref={contentRef}
         >
           <main

@@ -1,4 +1,13 @@
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
@@ -465,7 +474,10 @@ export function LogsPage() {
     async (raw: string) => {
       const ok = await copyToClipboard(raw);
       if (ok) {
-        showNotification(t('logs.copy_success', { defaultValue: 'Copied to clipboard' }), 'success');
+        showNotification(
+          t('logs.copy_success', { defaultValue: 'Copied to clipboard' }),
+          'success'
+        );
       } else {
         showNotification(t('logs.copy_failed', { defaultValue: 'Copy failed' }), 'error');
       }
@@ -536,8 +548,8 @@ export function LogsPage() {
   return (
     <div className={styles.container}>
       <header className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>{t('logs.title')}</h1>
-        <div className={styles.tabBar} role="group" aria-label={t('logs.title')}>
+        <h1 className={styles.pageTitle}>{t('console.logs')}</h1>
+        <div className={styles.tabBar} role="group" aria-label={t('console.logs')}>
           <button
             type="button"
             className={`${styles.tabItem} ${activeTab === 'logs' ? styles.tabActive : ''}`}

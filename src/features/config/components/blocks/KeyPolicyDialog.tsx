@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PolicyDialog } from '@/components/common/PolicyDialog';
 import { AutocompleteInput } from '@/components/ui/AutocompleteInput';
 import { Button } from '@/components/ui/Button';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { Input } from '@/components/ui/Input';
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox';
 import { IconX } from '@/components/ui/icons';
@@ -123,6 +124,11 @@ function PolicyFields({
         label={t('key_policy.name')}
         value={draft.name}
         onChange={(event) => update({ ...draft, name: event.target.value })}
+      />
+      <ToggleSwitch
+        label={t('console.daybreak')}
+        checked={draft.daybreak}
+        onChange={(daybreak) => update({ ...draft, daybreak })}
       />
       <div role="group" aria-labelledby={id + '-providers'}>
         <div className={styles.heading} id={id + '-providers'}>

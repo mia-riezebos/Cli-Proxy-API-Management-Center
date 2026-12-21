@@ -9,7 +9,14 @@
 // extra entry anywhere fails CI.
 
 export type VisualSectionId =
-  'connectivity' | 'network' | 'logging' | 'streaming' | 'advanced' | 'payload';
+  | 'keys'
+  | 'extensions'
+  | 'connectivity'
+  | 'network'
+  | 'logging'
+  | 'streaming'
+  | 'advanced'
+  | 'payload';
 
 export interface ConfigFieldSearchEntry {
   /** Stable anchor id; matches FieldAnchor's `fieldId` and the rendered DOM id. */
@@ -356,7 +363,7 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'apiKeys',
-    sectionId: 'connectivity',
+    sectionId: 'keys',
     labelKey: L('api_keys.label'),
     yamlKeys: ['access', 'api-keys'],
     keywords: ['api key', 'apikey', 'token'],
@@ -644,21 +651,21 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
   },
   {
     fieldId: 'pluginsEnabled',
-    sectionId: 'advanced',
+    sectionId: 'extensions',
     labelKey: L('sections.system.plugins_enabled'),
     hintKey: L('sections.system.plugins_enabled_desc'),
     yamlKeys: ['plugins'],
   },
   {
     fieldId: 'pluginStoreSources',
-    sectionId: 'advanced',
+    sectionId: 'extensions',
     labelKey: L('sections.system.plugin_store_sources'),
     hintKey: L('sections.system.plugin_store_sources_desc'),
     yamlKeys: ['plugins', 'store-sources'],
   },
   {
     fieldId: 'pluginStoreAuth',
-    sectionId: 'advanced',
+    sectionId: 'extensions',
     labelKey: L('sections.system.plugin_store_auth'),
     hintKey: L('sections.system.plugin_store_auth_hint'),
     yamlKeys: ['plugins', 'store-auth'],

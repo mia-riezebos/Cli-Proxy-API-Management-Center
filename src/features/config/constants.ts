@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import {
   IconCode,
   IconKey,
+  IconPlug,
   IconNetwork,
   IconSatellite,
   IconScrollText,
@@ -19,6 +20,8 @@ export type ConfigEditorMode = 'visual' | 'source';
 export type ConfigTabId = 'common' | VisualSectionId;
 
 export const CONFIG_SECTION_IDS = [
+  'keys',
+  'extensions',
   'connectivity',
   'network',
   'logging',
@@ -29,17 +32,9 @@ export const CONFIG_SECTION_IDS = [
 
 export const CONFIG_TAB_IDS: readonly ConfigTabId[] = ['common', ...CONFIG_SECTION_IDS];
 
-/** 分区序号（01–06）。常用 tab 是别名视图，不占序号。 */
-export const SECTION_INDEX_LABELS: Record<VisualSectionId, string> = {
-  connectivity: '01',
-  network: '02',
-  logging: '03',
-  streaming: '04',
-  advanced: '05',
-  payload: '06',
-};
-
 export const CONFIG_TAB_ICONS: Record<ConfigTabId, ComponentType<IconProps>> = {
+  keys: IconKey,
+  extensions: IconPlug,
   common: IconSlidersHorizontal,
   connectivity: IconKey,
   network: IconNetwork,
@@ -65,6 +60,8 @@ export const COMMON_FIELD_IDS = [
  */
 export const SECTION_VALIDATION_FIELDS: Record<VisualSectionId, readonly VisualConfigFieldPath[]> =
   {
+    keys: [],
+    extensions: [],
     connectivity: [
       'port',
       'serverId',
@@ -230,10 +227,6 @@ export const FIELD_VALUE_KEYS: Record<string, readonly string[]> = {
   payloadFilterRules: ['payloadFilterRules'],
   payloadReplaceRules: ['payloadReplaceRules'],
 };
-
-/** tab / tabpanel 的 DOM id：单点定义，ConfigTabs 与页面侧面板用同一函数生成 aria 关联。 */
-export const configTabDomId = (id: ConfigTabId) => `config-tab-${id}`;
-export const configPanelDomId = (id: ConfigTabId) => `config-panel-${id}`;
 
 /** localStorage 键：mode 沿用旧键（'visual' | 'source' 值域不变）；section 为新键。 */
 export const CONFIG_MODE_STORAGE_KEY = 'config-management:tab';

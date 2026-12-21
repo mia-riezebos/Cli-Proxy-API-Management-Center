@@ -5,24 +5,18 @@ import {
   LiteralReplacementEditor,
   PatternReplacementEditor,
 } from '@/components/providers/SensitiveReplacementEditor';
-import type { PluginStoreAuthRule } from '@/types/visualConfig';
-import { CONFIG_TAB_ICONS, SECTION_INDEX_LABELS } from '../../constants';
 import type { ConfigSectionProps } from '../../types';
 import { SectionCard } from '../SectionCard';
 import {
   BlockSetting,
   FieldStack,
-  SettingCell,
   SettingList,
   TextSetting,
   ToggleSetting,
 } from '../fields/FieldPrimitives';
-import { PluginStoreAuthEditor } from '../blocks/PluginStoreAuthEditor';
 import { StringListEditor } from '../blocks/StringListEditor';
 import { getValidationMessage } from '../blocks/shared';
 import { SectionOAuthBehavior } from './SectionOAuthBehavior';
-
-const Icon = CONFIG_TAB_ICONS.advanced;
 
 /** 05 高级与实验：模型目录来源、插件源、供应商敏感词、签名缓存与请求头默认值。 */
 export function SectionAdvanced({
@@ -34,14 +28,6 @@ export function SectionAdvanced({
 }: ConfigSectionProps) {
   const { t } = useTranslation();
 
-  const handlePluginStoreSourcesChange = useCallback(
-    (pluginStoreSources: string[]) => onChange({ pluginStoreSources }),
-    [onChange]
-  );
-  const handlePluginStoreAuthChange = useCallback(
-    (pluginStoreAuth: PluginStoreAuthRule[]) => onChange({ pluginStoreAuth }),
-    [onChange]
-  );
   const handleAntigravitySensitiveWordsChange = useCallback(
     (antigravitySensitiveWords: string[]) => onChange({ antigravitySensitiveWords }),
     [onChange]
@@ -52,12 +38,7 @@ export function SectionAdvanced({
   );
 
   return (
-    <SectionCard
-      indexLabel={SECTION_INDEX_LABELS.advanced}
-      icon={<Icon size={16} />}
-      title={t('config_management.visual.sections.advanced.title')}
-      animateIn={animateIn}
-    >
+    <SectionCard animateIn={animateIn}>
       {/* 系统页「更新模型目录」旁的链接深链到 modelCatalog；这里是三个来源唯一的编辑处。 */}
       <SettingList
         title={t('config_management.visual.additions.modelCatalogs.title')}
@@ -101,61 +82,6 @@ export function SectionAdvanced({
         disabled={disabled}
         onChange={onChange}
       />
-
-      <Collapsible
-        label={t('config_management.visual.sections.advanced.plugins_title')}
-        defaultOpen={false}
-      >
-        <FieldStack>
-          <SettingList>
-            <ToggleSetting
-              fieldId="pluginsEnabled"
-              label={t('config_management.visual.sections.system.plugins_enabled')}
-              description={t('config_management.visual.sections.system.plugins_enabled_desc')}
-              checked={values.pluginsEnabled}
-              disabled={disabled}
-              onChange={(pluginsEnabled) => onChange({ pluginsEnabled })}
-            />
-          </SettingList>
-
-          <SettingList
-            title={t('config_management.visual.sections.system.plugin_store_sources')}
-            description={t('config_management.visual.sections.system.plugin_store_sources_desc')}
-          >
-            <BlockSetting
-              fieldId="pluginStoreSources"
-              label={t('config_management.visual.sections.system.plugin_store_sources_label')}
-            >
-              <StringListEditor
-                value={values.pluginStoreSources}
-                disabled={disabled}
-                placeholder={t(
-                  'config_management.visual.sections.system.plugin_store_sources_placeholder'
-                )}
-                inputAriaLabel={t(
-                  'config_management.visual.sections.system.plugin_store_sources_label'
-                )}
-                onChange={handlePluginStoreSourcesChange}
-              />
-            </BlockSetting>
-          </SettingList>
-
-          <SettingList
-            title={t('config_management.visual.sections.system.plugin_store_auth')}
-            // 凭据处理：只填环境变量名、不填真实 token——常驻在组标题下。
-            description={t('config_management.visual.sections.system.plugin_store_auth_hint')}
-            keepDescriptionVisible
-          >
-            <SettingCell fieldId="pluginStoreAuth">
-              <PluginStoreAuthEditor
-                value={values.pluginStoreAuth}
-                disabled={disabled}
-                onChange={handlePluginStoreAuthChange}
-              />
-            </SettingCell>
-          </SettingList>
-        </FieldStack>
-      </Collapsible>
 
       <Collapsible
         label={t('config_management.visual.sections.advanced.antigravity_title')}

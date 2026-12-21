@@ -12,6 +12,7 @@ import type { RoutingModelCatalog } from '@/types/routing';
 export interface PolicyDraft {
   key: string;
   name: string;
+  daybreak: boolean;
   providers: string[];
   models: string[];
   caps: Record<string, Partial<Record<QuotaWindow, string>>>;
@@ -28,6 +29,8 @@ export function policyDraft(policies: KeyPolicy[], key: string): PolicyDraft {
   );
   return {
     key,
+    // Keys without a policy are unrestricted. An existing policy defaults to standard access.
+    daybreak: policy ? policy.daybreak === true : true,
     name: policy?.name ?? '',
     providers: (policy?.providers ?? []).map((provider) => provider.trim().toLowerCase()),
     models: policy?.models ?? [],
@@ -51,10 +54,15 @@ export function applyPolicy(draft: PolicyDraft, policies: KeyPolicy[]): KeyPolic
   if (providers.length) next.providers = providers;
   if (models.length) next.models = models;
   if (Object.keys(quota).length) next.quota = quota;
-  if (!name && !next.providers && !next.models && !next.quota) {
+  const unrestricted = !name && !next.providers && !next.models && !next.quota;
+  if (unrestricted && draft.daybreak) {
     return policies.filter((item) => item.key !== key);
   }
-  if (!policies.some((item) => item.key === key)) return [...policies, next];
+  const previous = policies.find((item) => item.key === key);
+  if (draft.daybreak || previous?.daybreak !== undefined || unrestricted) {
+    next.daybreak = draft.daybreak;
+  }
+  if (!previous) return [...policies, next];
   return policies.map((item) => (item.key === key ? next : item));
 }
 
